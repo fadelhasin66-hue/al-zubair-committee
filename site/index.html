@@ -415,10 +415,10 @@ header.official-header{padding:18px 0 17px;background:radial-gradient(circle at 
 </section>
 <section class="home-section-head"><div><span>اكتشف المنصة</span><h2>كل تفاصيل المنافسة، في مكان واحد</h2></div><p>تابع كل ما يخص نشاط اللجنة بسهولة ووضوح.</p></section>
 <div class="home-feature-grid">
- <article class="home-feature"><div class="feature-icon">🏆</div><span>المنافسات</span><h3>الدوري والترتيب</h3><p>تابع المجموعتين وترتيب الفرق والطريق إلى النهائي.</p><b>01</b></article>
- <article class="home-feature"><div class="feature-icon">⚽</div><span>الميدان</span><h3>المباريات والنتائج</h3><p>مواعيد المواجهات والنتائج المعتمدة في مكان واحد.</p><b>02</b></article>
- <article class="home-feature"><div class="feature-icon">🛡️</div><span>المشاركون</span><h3>الفرق واللاعبون</h3><p>تعرف على الفرق وقوائم اللاعبين المشاركين.</p><b>03</b></article>
- <article class="home-feature"><div class="feature-icon">📣</div><span>المستجدات</span><h3>الأخبار والقرارات</h3><p>آخر أخبار اللجنة وإعلاناتها الرسمية.</p><b>04</b></article>
+ <article class="home-feature" role="button" tabindex="0" data-home-page="league" aria-label="فتح الدوري والترتيب"><div class="feature-icon">🏆</div><span>المنافسات</span><h3>الدوري والترتيب</h3><p>تابع المجموعتين وترتيب الفرق والطريق إلى النهائي.</p><b>01</b></article>
+ <article class="home-feature" role="button" tabindex="0" data-home-page="matches" aria-label="فتح المباريات والنتائج"><div class="feature-icon">⚽</div><span>الميدان</span><h3>المباريات والنتائج</h3><p>مواعيد المواجهات والنتائج المعتمدة في مكان واحد.</p><b>02</b></article>
+ <article class="home-feature" role="button" tabindex="0" data-home-page="teams" aria-label="فتح الفرق واللاعبين"><div class="feature-icon">🛡️</div><span>المشاركون</span><h3>الفرق واللاعبون</h3><p>تعرف على الفرق وقوائم اللاعبين المشاركين.</p><b>03</b></article>
+ <article class="home-feature" role="button" tabindex="0" data-home-page="news" aria-label="فتح الأخبار والقرارات"><div class="feature-icon">📣</div><span>المستجدات</span><h3>الأخبار والقرارات</h3><p>آخر أخبار اللجنة وإعلاناتها الرسمية.</p><b>04</b></article>
 </div>
 <section class="home-news-panel"><div class="home-news-heading"><div><span>من اللجنة إليكم</span><h2>آخر الأخبار والتحديثات</h2></div><div class="news-live"><i></i> تحديثات رسمية</div></div><div id="home-news" class="empty">جارٍ تحميل الأخبار المنشورة...</div></section>
 </main><footer>لجنة شباب الزبير الأولى © <span id="year"></span> — الرياضة حب، طاعة، احترام</footer>
@@ -545,6 +545,8 @@ async function showPage(page){
  }
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.page==='home'){location.reload();return}showPage(b.dataset.page)});
+content.addEventListener('click',e=>{const tile=e.target.closest('[data-home-page]');if(!tile)return;const page=tile.dataset.homePage;const button=document.querySelector('#nav button[data-page="'+page+'"]');if(button)button.click()});
+content.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-home-page]')){e.preventDefault();e.target.click()}});
 (async()=>{try{const {error}=await db.from('teams').select('id').limit(1);if(error)throw error;connection.textContent='متصل بقاعدة بيانات اللجنة';connection.className='status ok';await loadHomeNews()}catch(e){connection.textContent='تعذر الاتصال بقاعدة البيانات — تحقق من إعدادات API';connection.className='status bad';document.getElementById('home-news').textContent='لا يمكن تحميل الأخبار حالياً.'}})();
 </script>
 <script>
