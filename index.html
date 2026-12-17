@@ -181,11 +181,44 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px}
 @media(max-width:850px){.home-hero{padding:30px 26px 66px;grid-template-columns:minmax(0,1fr) 230px}.home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-news-panel .data-list{grid-template-columns:1fr}}
 @media(max-width:600px){.home-page{padding:16px 12px}.home-hero{grid-template-columns:1fr;gap:4px;min-height:0;padding:25px 21px 72px;border-radius:22px}.home-hero h2{font-size:30px;margin-top:16px}.home-hero-content>p{font-size:12px}.home-hero-visual{min-height:190px;margin-top:4px}.hero-ball{width:94px;height:94px;border-radius:29px;font-size:48px}.orbit-one{width:205px;height:130px}.orbit-two{width:160px;height:205px}.hero-season{right:4px;bottom:0;min-width:155px;padding:10px 12px}.home-hero-foot{right:20px;left:20px;bottom:17px;font-size:8px}.home-section-head{align-items:flex-start;flex-direction:column;margin-top:26px}.home-section-head h2,.home-news-heading h2{font-size:18px}.home-section-head>p{font-size:11px}.home-feature-grid{gap:9px}.home-feature{padding:15px;border-radius:16px}.home-feature h3{font-size:13px}.home-feature p{font-size:10px}.home-news-panel{padding:16px;border-radius:17px}.home-news-heading{align-items:flex-start;flex-direction:column}}
 
+
+/* Unified official header and league backdrop */
+header.official-header{padding:18px 0 17px;background:radial-gradient(circle at 12% 0%,#314b70 0,transparent 34%),linear-gradient(125deg,#091629,#142b4b 62%,#203d62);border-bottom:3px solid var(--gold)}
+.official-header-inner{width:100%;padding:0 18px}
+.official-header .brand{gap:15px;min-width:0}
+.official-header .mark{width:62px;height:62px;flex:0 0 62px;border-radius:18px;border:1px solid #e5c779;background:linear-gradient(145deg,#ffffff18,#ffffff08);box-shadow:0 8px 22px #050d1c55,inset 0 0 0 4px #ffffff08;font-size:25px}
+.brand-copy{min-width:0}
+.brand-copy h1{font-size:clamp(18px,2.2vw,24px);font-weight:900;letter-spacing:-.3px;line-height:1.5;margin:0 0 3px;color:#fff}
+.brand-copy p{font-size:13px;font-weight:700;line-height:1.7;color:#f0d99f;margin:0}
+.brand-copy small{display:block;margin-top:5px;color:#aebed2;font-size:9px;letter-spacing:1.5px;font-weight:700}
+.official-header nav{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-top:18px;padding:5px 0 7px}
+.official-header nav::-webkit-scrollbar{display:none}
+.official-header nav button{flex:0 0 auto;min-height:42px;padding:10px 16px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff0d;color:#e8eef7;font-weight:700;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.official-header nav button.active,.official-header nav button:hover{background:linear-gradient(135deg,#e5c779,#c99d43);border-color:#e5c779;color:#14243d;box-shadow:0 5px 14px #050d1c35}
+.connection-pill{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:7px 11px;border:1px solid #ffffff20;border-radius:30px;background:#ffffff0c;color:#dbe5f2;font-size:11px}
+.connection-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#d6ad55;box-shadow:0 0 0 4px #d6ad5520}
+.connection-pill.ok:before{background:#62c58a;box-shadow:0 0 0 4px #62c58a20}
+.connection-pill.bad:before{background:#e47b70;box-shadow:0 0 0 4px #e47b7020}
+.league-shell{padding:16px;border:1px solid #e4eaf2;border-radius:24px;background:radial-gradient(ellipse at 10% 0%,#e7eef8 0,transparent 43%),linear-gradient(145deg,#f1f5fa,#e8edf5);box-shadow:inset 0 1px 0 #ffffff}
+.league-hero{box-shadow:0 18px 42px #101d3530}
+.group-panel{background:#fff}
+@media(max-width:600px){
+ header.official-header{padding:15px 0 13px}
+ .official-header-inner{padding:0 12px}
+ .official-header .mark{width:54px;height:54px;flex-basis:54px;border-radius:16px}
+ .brand-copy h1{font-size:18px}
+ .brand-copy p{font-size:12px}
+ .brand-copy small{font-size:8px;letter-spacing:1px}
+ .official-header nav{margin-top:13px;gap:6px}
+ .official-header nav button{min-height:39px;padding:9px 12px;font-size:12px}
+ .league-shell{padding:9px;border-radius:19px}
+}
+
 </style></head>
 <body>
-<header><div class="wrap"><div class="brand"><div class="mark">ز</div><div><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p></div></div>
-<nav id="nav"><button class="active" data-page="home">الرئيسية</button><button data-page="league">الدوري</button><button data-page="teams">الفرق واللاعبون</button><button data-page="matches">المباريات والنتائج</button><button data-page="news">الأخبار والقرارات</button></nav>
-<div id="connection" class="status">جارٍ الاتصال بقاعدة البيانات...</div></div></header>
+<header class="official-header"><div class="wrap official-header-inner"><div class="brand"><div class="mark logo-placeholder" aria-label="موضع شعار اللجنة الأصلي مؤقتاً">ز</div><div class="brand-copy"><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p><small>AL-ZUBAIR FIRST YOUTH COMMITTEE</small></div></div>
+<nav id="nav" aria-label="القائمة الرئيسية"><button class="active" data-page="home">الرئيسية</button><button data-page="league">الدوري</button><button data-page="teams">الفرق واللاعبون</button><button data-page="matches">المباريات والنتائج</button><button data-page="news">الأخبار والقرارات</button></nav>
+<div id="connection" class="status connection-pill">جارٍ الاتصال بقاعدة البيانات...</div></div></header>
 <main class="wrap home-page" id="content">
 <section class="home-hero">
  <div class="home-hero-content">
