@@ -31,6 +31,10 @@ textarea{min-height:100px;resize:vertical}.btn{border:0;border-radius:10px;backg
 <button class="btn gold" type="submit">حفظ اللاعب</button></form><div id="playersList"></div></div>
 <div class="panel"><h2>إنشاء بطولة / موسم</h2>
 <form id="competitionForm"><label>اسم الموسم</label><input id="seasonName" required placeholder="مثال: موسم 2026"><label>اسم البطولة</label><input id="competitionName" required placeholder="مثال: دوري لجنة شباب الزبير الأولى"><button class="btn gold" type="submit">إنشاء البطولة والمجموعتين</button></form><div id="competitionsList"></div></div>
+<div class="panel"><h2>توزيع الفرق على المجموعتين</h2>
+<label>البطولة</label><select id="assignCompetition"><option value="">اختر البطولة</option></select>
+<div class="row"><div><label>المجموعة</label><select id="assignGroup"><option value="">اختر المجموعة</option></select></div><div><label>الفريق</label><select id="assignTeam"><option value="">اختر الفريق</option></select></div></div>
+<button class="btn gold" id="assignTeamBtn" type="button">إضافة الفريق للمجموعة</button><div id="assignmentList" class="muted">اختر البطولة لعرض توزيع الفرق.</div></div>
 <div class="panel"><h2>إضافة مباراة أو تسجيل نتيجة</h2>
 <form id="matchForm"><label>البطولة</label><select id="matchCompetition" required><option value="">اختر البطولة</option></select>
 <label>المجموعة</label><select id="matchGroup"><option value="">بدون مجموعة</option></select>
@@ -57,6 +61,7 @@ async function enter(user){
  $('dashboard').classList.remove('hidden');$('adminEmail').textContent=user.email||'';
  await loadTeams();
  await loadCompetitionOptions();
+ $('assignCompetition').innerHTML='<option value="">اختر البطولة</option>'+competitionsCache.map(c=>'<option value="'+c.id+'">'+safe(c.name)+'</option>').join('');
  await loadMatchTeams();
 }
 async function loadTeams(){
@@ -79,6 +84,7 @@ $('playerForm').addEventListener('submit',async e=>{e.preventDefault();const n=$
 async function loadCompetitionOptions(){
  const {data,error}=await db.from('competitions').select('id,name,status,competition_groups(id,name,group_order)').order('created_at',{ascending:false});
  if(error){$('competitionsList').textContent='تعذر تحميل البطولات: '+error.message;return}
+ competitionsCache=data||[];
  $('matchCompetition').innerHTML='<option value="">اختر البطولة</option>'+data.map(c=>'<option value="'+c.id+'">'+safe(c.name)+'</option>').join('');
  $('competitionsList').innerHTML=data.length?data.map(c=>'<div class="item"><strong>'+safe(c.name)+'</strong> — '+safe(c.status)+'</div>').join(''):'<p class="muted">لا توجد بطولات بعد.</p>';
  updateGroupOptions(data);
@@ -89,6 +95,36 @@ function updateGroupOptions(data){
  const c=competitionsCache.find(x=>x.id===$('matchCompetition').value);
  $('matchGroup').innerHTML='<option value="">بدون مجموعة</option>'+(c?.competition_groups||[]).map(g=>'<option value="'+g.id+'">'+safe(g.name)+'</option>').join('');
 }
+async function loadAssignments(){
+ const compId=$('assignCompetition').value;
+ const comp=competitionsCache.find(c=>c.id===compId);
+ $('assignGroup').innerHTML='<option value="">اختر المجموعة</option>'+(comp?.competition_groups||[]).sort((a,b)=>a.group_order-b.group_order).map(g=>'<option value="'+g.id+'">'+safe(g.name)+'</option>').join('');
+ const {data:teams,error:teamsError}=await db.from('teams').select('id,name').eq('is_active',true).order('name');
+ if(teamsError){$('assignmentList').textContent='تعذر تحميل الفرق: '+teamsError.message;return}
+ $('assignTeam').innerHTML='<option value="">اختر الفريق</option>'+(teams||[]).map(t=>'<option value="'+t.id+'">'+safe(t.name)+'</option>').join('');
+ await renderAssignments();
+}
+async function renderAssignments(){
+ const compId=$('assignCompetition').value;
+ if(!compId){$('assignmentList').textContent='اختر البطولة لعرض توزيع الفرق.';return}
+ const {data,error}=await db.from('competition_teams').select('group_id,team:teams(name),group:competition_groups(name)').eq('competition_id',compId);
+ if(error){$('assignmentList').textContent='تعذر تحميل التوزيع: '+error.message;return}
+ $('assignmentList').innerHTML=(data||[]).length?(data||[]).map(x=>'<div class="item"><strong>'+safe(x.team?.name||'فريق')+'</strong> — '+safe(x.group?.name||'بدون مجموعة')+'</div>').join(''):'لم يتم توزيع أي فريق على هذه البطولة بعد.';
+}
+$('assignCompetition').addEventListener('change',loadAssignments);
+$('assignTeamBtn').addEventListener('click',async()=>{
+ const competitionId=$('assignCompetition').value,groupId=$('assignGroup').value,teamId=$('assignTeam').value;
+ if(!competitionId||!groupId||!teamId){msg('adminMsg','اختر البطولة والمجموعة والفريق أولاً.','bad');return}
+ const {count,error:countError}=await db.from('competition_teams').select('*',{count:'exact',head:true}).eq('competition_id',competitionId).eq('group_id',groupId);
+ if(countError){msg('adminMsg','تعذر التحقق من عدد الفرق: '+countError.message,'bad');return}
+ if(count>=8){msg('adminMsg','هذه المجموعة اكتمل عددها: 8 فرق.','bad');return}
+ const {data:existing,error:existingError}=await db.from('competition_teams').select('team_id').eq('competition_id',competitionId).eq('team_id',teamId).maybeSingle();
+ if(existingError){msg('adminMsg','تعذر التحقق من الفريق: '+existingError.message,'bad');return}
+ if(existing){msg('adminMsg','هذا الفريق مضاف مسبقاً إلى البطولة.','bad');return}
+ const {error}=await db.from('competition_teams').insert({competition_id:competitionId,group_id:groupId,team_id:teamId});
+ if(error){msg('adminMsg','تعذر إضافة الفريق: '+error.message,'bad');return}
+ msg('adminMsg','تم توزيع الفريق على المجموعة بنجاح.','ok');await renderAssignments();
+});
 async function loadMatchTeams(){
  const {data,error}=await db.from('teams').select('id,name').eq('is_active',true).order('name');
  if(error)return;
