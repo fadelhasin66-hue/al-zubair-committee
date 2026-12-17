@@ -92,7 +92,16 @@ async function loadTeams(){
  const {data,error}=await db.from('teams').select('id,name,short_name,is_active').order('name');
  if(error){$('teamsList').textContent='تعذر تحميل الفرق: '+error.message;return}
  $('playerTeam').innerHTML='<option value="">اختر الفريق</option>'+data.map(t=>'<option value="'+t.id+'">'+safe(t.name)+'</option>').join('');
- $('teamsList').innerHTML=data.length?data.map(t=>'<div class="item"><strong>'+safe(t.name)+'</strong>'+(t.short_name?' — '+safe(t.short_name):'')+' <span class="muted">'+(t.is_active?'نشط':'غير نشط')+'</span></div>').join(''):'<p class="muted">لا توجد فرق مسجلة بعد.</p>';
+ $('teamsList').innerHTML=data.length?data.map(t=>'<div class="item"><strong>'+safe(t.name)+'</strong>'+(t.short_name?' — '+safe(t.short_name):'')+' <span class="muted">'+(t.is_active?'نشط':'غير نشط')+'</span><div><button class="btn light" type="button" data-edit-team="'+t.id+'">تعديل بيانات الفريق</button></div></div>').join(''):'<p class="muted">لا توجد فرق مسجلة بعد.</p>';
+ $('teamsList').querySelectorAll('[data-edit-team]').forEach(button=>button.addEventListener('click',async()=>{
+  const team=data.find(t=>t.id===button.dataset.editTeam);if(!team)return;
+  const name=prompt('اسم الفريق:',team.name);if(name===null)return;if(!name.trim()){alert('اسم الفريق مطلوب.');return}
+  const shortName=prompt('الاسم المختصر (اختياري):',team.short_name||'');if(shortName===null)return;
+  button.disabled=true;button.textContent='جارٍ الحفظ...';
+  const {error:updateError}=await db.from('teams').update({name:name.trim(),short_name:shortName.trim()||null}).eq('id',team.id);
+  if(updateError){msg('adminMsg','تعذر تعديل الفريق: '+updateError.message,'bad');button.disabled=false;button.textContent='تعديل بيانات الفريق';return}
+  msg('adminMsg','تم تعديل بيانات الفريق بنجاح.','ok');await loadTeams();
+ }));
  await loadPlayers();
 }
 async function loadPlayers(){
