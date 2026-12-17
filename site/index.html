@@ -52,7 +52,29 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px}
 .league-trophy{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#f2e2bd;display:grid;place-items:center;font-size:19px}
 .league-empty{padding:22px;text-align:center;color:#718096;font-size:12px;background:#f7f9fc;border-radius:12px}
 .league-empty b{display:block;color:#273a56;margin-bottom:5px;font-size:13px}
-@media(max-width:520px){.league-hero{padding:21px}.league-hero h3{font-size:21px}.league-stats{gap:7px}.league-stat{padding:10px 8px}.league-stat b{font-size:18px}.league-comp-title{font-size:16px}.group-panel-head{padding:11px}.group-panel .standings-table th,.group-panel .standings-table td{padding:9px 6px}.league-qualify{align-items:flex-start}}
+.group-panel{box-shadow:0 10px 28px #12233b0a}
+.group-panel-head{border-bottom:1px solid #e9edf3}
+.group-symbol{box-shadow:0 4px 10px #13264220}
+.group-panel .standings-wrap{overflow:visible}
+.group-panel .standings-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.group-panel .standings-table{min-width:690px;font-variant-numeric:tabular-nums}
+.group-panel .standings-table th{padding:13px 9px;letter-spacing:.1px}
+.group-panel .standings-table td{padding:13px 9px}
+.group-panel .standings-table th:first-child,.group-panel .standings-table td:first-child{position:sticky;right:0;z-index:2;background:#fff;text-align:right;min-width:190px}
+.group-panel .standings-table th:first-child{background:#f0f3f8;z-index:3}
+.group-panel .standings-table tr.leader td:first-child{background:#fff8e8}
+.group-panel .standings-table tr.podium:nth-child(2) td:first-child{background:#f5f8fc}
+.group-panel .standings-table tr.podium:nth-child(3) td:first-child{background:#fffaf3}
+.standing-team{display:flex;align-items:center;gap:9px;min-width:0}
+.standing-team-name{font-weight:750;white-space:normal;line-height:1.5}
+.standing-rank{display:inline-grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#edf1f6;color:#526078;font-size:11px;font-weight:800}
+.leader .standing-rank{background:#d6ad55;color:#101d35}
+.standing-team-mark{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#132642;color:#e8cf91;font-size:12px;font-weight:800}
+.standing-pts{font-size:14px;font-weight:900;color:#10213b!important}
+.standing-qualify{display:block;margin-top:3px;color:#8b6b2d;font-size:10px;font-weight:700}
+.group-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;background:#fafbfd;border-top:1px solid #edf0f5;color:#748197;font-size:11px}
+.group-foot strong{color:#273a56}
+@media(max-width:520px){.league-hero{padding:21px}.league-hero h3{font-size:21px}.league-stats{gap:7px}.league-stat{padding:10px 8px}.league-stat b{font-size:18px}.league-comp-title{font-size:16px}.group-panel-head{padding:11px}.group-panel .standings-table th,.group-panel .standings-table td{padding:11px 8px}.league-qualify{align-items:flex-start}.group-panel .standings-table{min-width:650px}}
 
 </style></head>
 <body>
@@ -124,10 +146,11 @@ async function showPage(page){
     h.p++;a.p++;h.gf+=m.home_score;h.ga+=m.away_score;a.gf+=m.away_score;a.ga+=m.home_score;
     if(m.home_score>m.away_score){h.w++;a.l++;h.pts+=3}else if(m.home_score<m.away_score){a.w++;h.l++;a.pts+=3}else{h.d++;a.d++;h.pts++;a.pts++}
    });
-   stats.forEach(s=>s.gd=s.gf-s.ga);
+   stats.forEach(s=>{s.gd=s.gf-s.ga;s.ppg=s.p?(s.pts/s.p).toFixed(2):'—'});
    stats.sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||a.name.localeCompare(b.name,'ar'));
-   const rows=stats.length?stats.map((s,i)=>'<tr class="'+(i===0?'leader':'')+'"><td><span class="team-position">'+(i+1)+'</span>'+esc(s.name)+'</td><td>'+s.p+'</td><td>'+s.w+'</td><td>'+s.d+'</td><td>'+s.l+'</td><td>'+s.gf+'</td><td>'+s.ga+'</td><td>'+s.gd+'</td><td class="points-cell">'+s.pts+'</td></tr>').join(''):'<tr><td colspan="9">لم تتم إضافة فرق لهذه المجموعة بعد.</td></tr>';
-   return '<div class="standings-wrap"><div class="standings-head"><strong>'+esc(group.name)+'</strong><span>'+stats.length+' فريق · المتصدر يتأهل للنهائي</span></div><div class="standings-scroll"><table class="standings-table"><thead><tr><th>الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>الفارق</th><th>نقاط</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+   const totalPlayed=stats.reduce((n,s)=>n+s.p,0)/2;
+   const rows=stats.length?stats.map((s,i)=>'<tr class="'+(i===0?'leader qualify ':i<3?'podium ':'')+'"><td><div class="standing-team"><span class="standing-rank">'+(i+1)+'</span><span class="standing-team-mark">'+esc(s.name.trim().slice(0,1))+'</span><span class="standing-team-name">'+esc(s.name)+(i===0?'<small class="standing-qualify">● متأهل افتراضياً للنهائي</small>':'')+'</span></div></td><td>'+s.p+'</td><td>'+s.w+'</td><td>'+s.d+'</td><td>'+s.l+'</td><td>'+s.gf+'</td><td>'+s.ga+'</td><td>'+(s.gd>0?'+':'')+s.gd+'</td><td>'+s.ppg+'</td><td class="standing-pts">'+s.pts+'</td></tr>').join(''):'<tr><td colspan="10">لم تتم إضافة فرق لهذه المجموعة بعد.</td></tr>';
+   return '<div class="standings-wrap"><div class="standings-scroll"><table class="standings-table"><thead><tr><th>النادي</th><th>لعب</th><th>فوز</th><th>تعادل</th><th>خسارة</th><th>له</th><th>عليه</th><th>الفارق</th><th>ن/م</th><th>النقاط</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="group-foot"><span><strong>'+stats.length+' / 8</strong> فرق مشاركة</span><span><strong>'+totalPlayed+'</strong> مباراة مكتملة</span><span>ن/م = نقاط لكل مباراة</span></div></div>';
   };
   const leagueGroups=groups.filter(g=>data.some(c=>c.id===g.competition_id));
   const totalClubs=entries.filter(e=>data.some(c=>c.id===e.competition_id)).length;
