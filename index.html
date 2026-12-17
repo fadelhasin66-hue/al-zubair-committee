@@ -19,6 +19,41 @@ main{max-width:1100px;margin:28px auto;padding:0 18px}.hero{background:white;bor
 footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:22px}}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.card{padding:14px}}
+
+/* Modern league experience */
+.league-shell{display:grid;gap:18px}
+.league-hero{position:relative;overflow:hidden;padding:26px;border-radius:22px;background:radial-gradient(circle at 8% 10%,#36547e 0,transparent 35%),linear-gradient(125deg,#0b172b,#1c3558 70%,#263f61);color:#fff;box-shadow:0 18px 40px #101d3528}
+.league-hero:after{content:"";position:absolute;left:-38px;bottom:-90px;width:220px;height:220px;border:1px solid #d6ad5540;border-radius:50%;box-shadow:0 0 0 22px #d6ad5510,0 0 0 44px #d6ad5508}
+.league-kicker{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #d6ad5570;border-radius:30px;color:#f2d99f;background:#d6ad5514;font-size:11px;font-weight:700}
+.league-hero h3{font-size:25px;line-height:1.5;margin:15px 0 5px;color:#fff}
+.league-hero p{max-width:600px;color:#d4dfef;font-size:13px;line-height:1.9;margin:0}
+.league-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px;max-width:570px}
+.league-stat{padding:12px;border-radius:13px;background:#ffffff12;border:1px solid #ffffff20}
+.league-stat b{display:block;color:#f2d99f;font-size:20px;margin-bottom:4px}
+.league-stat span{font-size:11px;color:#d8e1ef}
+.league-competition{background:#fff;border:1px solid #e8edf4;border-radius:20px;padding:18px;box-shadow:0 8px 26px #13223a0a}
+.league-comp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.league-comp-title{font-size:18px;font-weight:800;color:#132642}
+.league-season-label{font-size:12px;color:#718096;margin-top:5px}
+.league-active-pill{display:inline-flex;align-items:center;gap:6px;background:#eaf6ef;color:#28764a;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:700}
+.league-active-pill:before{content:"";width:7px;height:7px;background:#2e9b60;border-radius:50%}
+.group-panel{margin-top:17px;border:1px solid #e8edf4;border-radius:17px;overflow:hidden;background:#fff}
+.group-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:linear-gradient(90deg,#f7f9fc,#fff)}
+.group-panel-name{display:flex;align-items:center;gap:10px;color:#172b49;font-weight:800}
+.group-symbol{width:34px;height:34px;border-radius:11px;background:#132642;color:#e5c77f;display:grid;place-items:center;font-size:13px}
+.group-count{font-size:11px;color:#748197;background:#eef2f7;padding:6px 9px;border-radius:30px}
+.group-panel .standings-wrap{margin:0;border:0;border-radius:0}
+.group-panel .standings-head{display:none}
+.group-panel .standings-table th{background:#f0f3f8;color:#56647a;font-size:10px}
+.group-panel .standings-table td{font-size:12px}
+.group-panel .standings-table tr.leader td{background:#fff9ec}
+.group-panel .standings-table tr.leader td:first-child{border-right:3px solid #d6ad55}
+.league-qualify{display:flex;align-items:center;gap:12px;margin-top:17px;padding:14px;border-radius:15px;background:linear-gradient(100deg,#fff8e9,#fffdf8);border:1px solid #f0dfba;color:#6d5527;font-size:12px;line-height:1.8}
+.league-trophy{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#f2e2bd;display:grid;place-items:center;font-size:19px}
+.league-empty{padding:22px;text-align:center;color:#718096;font-size:12px;background:#f7f9fc;border-radius:12px}
+.league-empty b{display:block;color:#273a56;margin-bottom:5px;font-size:13px}
+@media(max-width:520px){.league-hero{padding:21px}.league-hero h3{font-size:21px}.league-stats{gap:7px}.league-stat{padding:10px 8px}.league-stat b{font-size:18px}.league-comp-title{font-size:16px}.group-panel-head{padding:11px}.group-panel .standings-table th,.group-panel .standings-table td{padding:9px 6px}.league-qualify{align-items:flex-start}}
+
 </style></head>
 <body>
 <header><div class="wrap"><div class="brand"><div class="mark">ز</div><div><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p></div></div>
@@ -94,7 +129,10 @@ async function showPage(page){
    const rows=stats.length?stats.map((s,i)=>'<tr class="'+(i===0?'leader':'')+'"><td><span class="team-position">'+(i+1)+'</span>'+esc(s.name)+'</td><td>'+s.p+'</td><td>'+s.w+'</td><td>'+s.d+'</td><td>'+s.l+'</td><td>'+s.gf+'</td><td>'+s.ga+'</td><td>'+s.gd+'</td><td class="points-cell">'+s.pts+'</td></tr>').join(''):'<tr><td colspan="9">لم تتم إضافة فرق لهذه المجموعة بعد.</td></tr>';
    return '<div class="standings-wrap"><div class="standings-head"><strong>'+esc(group.name)+'</strong><span>'+stats.length+' فريق · المتصدر يتأهل للنهائي</span></div><div class="standings-scroll"><table class="standings-table"><thead><tr><th>الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>الفارق</th><th>نقاط</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
   };
-  html=data.length?data.map(x=>'<article class="competition-card"><span class="competition-status">'+(x.status==='active'?'بطولة مستمرة':'بطولة منتهية')+'</span><div class="competition-title">'+esc(x.name)+'</div><div class="competition-season">'+esc(x.season?.name||'الموسم الحالي')+'</div>'+groups.filter(g=>g.competition_id===x.id).sort((a,b)=>a.group_order-b.group_order).map(g=>makeTable(x,g)).join('')+'<div class="qualify-note">🏆 متصدر المجموعة الأولى يواجه متصدر المجموعة الثانية في المباراة النهائية.</div></article>').join(''):empty('لا توجد بطولة منشورة حالياً.');
+  const leagueGroups=groups.filter(g=>data.some(c=>c.id===g.competition_id));
+  const totalClubs=entries.filter(e=>data.some(c=>c.id===e.competition_id)).length;
+  const totalPlayed=played.filter(m=>data.some(c=>c.id===m.competition_id)&&!m.is_final&&m.home_score!==null&&m.away_score!==null).length;
+  html=data.length?'<div class="league-shell"><section class="league-hero"><span class="league-kicker">✦ منصة المنافسات الرسمية</span><h3>دوري لجنة شباب الزبير الأولى</h3><p>تابع ترتيب الفرق، نتائج المواجهات، والطريق نحو المباراة النهائية. يتم تحديث جدول الترتيب تلقائياً بعد اعتماد نتائج المباريات.</p><div class="league-stats"><div class="league-stat"><b>'+data.length+'</b><span>بطولات نشطة / معروضة</span></div><div class="league-stat"><b>'+totalClubs+'</b><span>فريق مسجل</span></div><div class="league-stat"><b>'+totalPlayed+'</b><span>مباراة مكتملة</span></div></div></section>'+data.map(x=>'<section class="league-competition"><div class="league-comp-top"><div><div class="league-comp-title">'+esc(x.name)+'</div><div class="league-season-label">'+esc(x.season?.name||'الموسم الحالي')+'</div></div><span class="league-active-pill">'+(x.status==='active'?'بطولة مستمرة':'بطولة منتهية')+'</span></div>'+groups.filter(g=>g.competition_id===x.id).sort((a,b)=>a.group_order-b.group_order).map((g,i)=>'<section class="group-panel"><div class="group-panel-head"><div class="group-panel-name"><span class="group-symbol">'+(i===0?'A':'B')+'</span>'+esc(g.name)+'</div><span class="group-count">'+entries.filter(e=>e.competition_id===x.id&&e.group_id===g.id).length+' / 8 فرق</span></div>'+makeTable(x,g)+'</section>').join('')+'<div class="league-qualify"><span class="league-trophy">🏆</span><div><b>طريق النهائي</b><br>متصدر المجموعة الأولى يواجه متصدر المجموعة الثانية في المباراة النهائية لتحديد بطل الدوري.</div></div></section>').join('')+'</div>':empty('لا توجد بطولة منشورة حالياً.');
  }
  content.innerHTML='<section class="section"><h2>'+labels[page]+'</h2><div class="data-list">'+(error?empty('تعذر تحميل البيانات. يرجى مراجعة إعدادات قاعدة البيانات.'):html)+'</div></section>';
 }
