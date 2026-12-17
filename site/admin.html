@@ -44,7 +44,7 @@ textarea{min-height:100px;resize:vertical}.btn{border:0;border-radius:10px;backg
 <div class="row"><div><label>نتيجة الفريق الأول</label><input id="homeScore" type="number" min="0" placeholder="تُترك فارغة قبل المباراة"></div><div><label>نتيجة الفريق الثاني</label><input id="awayScore" type="number" min="0" placeholder="تُترك فارغة قبل المباراة"></div></div>
 <label>حالة المباراة</label><select id="matchStatus"><option value="scheduled">مجدولة</option><option value="live">مباشرة</option><option value="completed">انتهت</option><option value="postponed">مؤجلة</option><option value="cancelled">ملغاة</option></select>
 <button class="btn gold" type="submit">حفظ المباراة</button></form><div id="matchesList"></div></div>
-<div class="panel"><h2>إضافة خبر</h2><form id="newsForm"><label>عنوان الخبر</label><input id="newsTitle" required maxlength="180"><label>نص الخبر</label><textarea id="newsBody" required></textarea><label>حالة الخبر</label><select id="newsStatus"><option value="draft">مسودة — لا يظهر للجمهور</option><option value="published">منشور — يظهر للجمهور</option></select><button class="btn gold" type="submit">حفظ الخبر</button></form></div>
+<div class="panel"><h2>إضافة خبر</h2><form id="newsForm"><label>عنوان الخبر</label><input id="newsTitle" required maxlength="180"><label>نص الخبر</label><textarea id="newsBody" required></textarea><label>حالة الخبر</label><select id="newsStatus"><option value="draft">مسودة — لا يظهر للجمهور</option><option value="published">منشور — يظهر للجمهور</option></select><button class="btn gold" type="submit">حفظ الخبر</button></form><div id="newsList" class="muted">جارٍ تحميل الأخبار...</div></div>
 <div class="panel"><h2>إضافة قرار رسمي</h2><form id="decisionForm"><label>رقم القرار (اختياري)</label><input id="decisionNumber" maxlength="60"><label>عنوان القرار</label><input id="decisionTitle" required maxlength="180"><label>نص القرار</label><textarea id="decisionBody" required></textarea><div class="row"><div><label>تاريخ الإصدار</label><input id="decisionDate" type="date"></div><div><label>الحالة</label><select id="decisionStatus"><option value="draft">مسودة — لا يظهر للجمهور</option><option value="published">منشور — يظهر للجمهور</option></select></div></div><button class="btn gold" type="submit">حفظ القرار</button></form></div>
 </section>
 </main>
@@ -61,6 +61,7 @@ async function enter(user){
  if(error||!data){await db.auth.signOut();$('login').classList.remove('hidden');msg('loginMsg','هذا الحساب غير مضاف إلى مسؤولي اللجنة. راجع مسؤول قاعدة البيانات.','bad');return}
  $('dashboard').classList.remove('hidden');$('adminEmail').textContent=user.email||'';
  await loadTeams();
+ await loadAdminNews();
  await loadCompetitionOptions();
  await loadArchiveOptions();
  $('assignCompetition').innerHTML='<option value="">اختر البطولة</option>'+competitionsCache.map(c=>'<option value="'+c.id+'">'+safe(c.name)+'</option>').join('');
@@ -243,7 +244,22 @@ $('matchForm').addEventListener('submit',async e=>{
  if(error){msg('adminMsg','تعذر حفظ المباراة: '+error.message,'bad');return}
  $('matchForm').reset();msg('adminMsg','تم حفظ المباراة بنجاح.','ok');await loadAdminMatches();
 });
-$('newsForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('newsStatus').value;const {error}=await db.from('news').insert({title:$('newsTitle').value.trim(),body:$('newsBody').value.trim(),status,published_at:status==='published'?new Date().toISOString():null});if(error){msg('adminMsg','تعذر حفظ الخبر: '+error.message,'bad');return}$('newsForm').reset();msg('adminMsg','تم حفظ الخبر بنجاح.','ok')});
+async function loadAdminNews(){
+ const box=$('newsList');
+ box.innerHTML='<div class="muted">جارٍ تحميل الأخبار...</div>';
+ const {data,error}=await db.from('news').select('id,title,status,created_at,published_at').order('created_at',{ascending:false}).limit(100);
+ if(error){box.innerHTML='<div class="msg bad">تعذر تحميل الأخبار: '+safe(error.message)+'</div>';return}
+ const labels={draft:'مسودة',published:'منشور'};
+ box.innerHTML=(data||[]).length?'<h3>الأخبار المسجلة</h3>'+(data||[]).map(n=>'<div class="item"><strong>'+safe(n.title)+'</strong><div class="muted">'+safe(labels[n.status]||n.status||'غير محدد')+(n.created_at?' — '+new Date(n.created_at).toLocaleDateString('ar-IQ'):'')+'</div><button class="btn light" type="button" data-delete-news="'+n.id+'">حذف الخبر</button></div>').join(''):'<p class="muted">لا توجد أخبار مسجلة بعد.</p>';
+ box.querySelectorAll('[data-delete-news]').forEach(button=>button.addEventListener('click',async()=>{
+  if(!confirm('هل تريد حذف هذا الخبر نهائياً؟'))return;
+  button.disabled=true;button.textContent='جارٍ الحذف...';
+  const {error:deleteError}=await db.from('news').delete().eq('id',button.dataset.deleteNews);
+  if(deleteError){msg('adminMsg','تعذر حذف الخبر: '+deleteError.message,'bad');button.disabled=false;button.textContent='حذف الخبر';return}
+  msg('adminMsg','تم حذف الخبر.','ok');await loadAdminNews();
+ }));
+}
+$('newsForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('newsStatus').value;const {error}=await db.from('news').insert({title:$('newsTitle').value.trim(),body:$('newsBody').value.trim(),status,published_at:status==='published'?new Date().toISOString():null});if(error){msg('adminMsg','تعذر حفظ الخبر: '+error.message,'bad');return}$('newsForm').reset();msg('adminMsg','تم حفظ الخبر بنجاح.','ok');await loadAdminNews()});
 $('decisionForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('decisionStatus').value;const {error}=await db.from('official_decisions').insert({decision_number:$('decisionNumber').value.trim()||null,title:$('decisionTitle').value.trim(),body:$('decisionBody').value.trim(),issued_on:$('decisionDate').value||null,status});if(error){msg('adminMsg','تعذر حفظ القرار: '+error.message,'bad');return}$('decisionForm').reset();msg('adminMsg','تم حفظ القرار بنجاح.','ok')});
 (async()=>{const {data}=await db.auth.getSession();if(data.session?.user)await enter(data.session.user)})();
 </script></body></html>
