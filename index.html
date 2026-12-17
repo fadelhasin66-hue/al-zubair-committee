@@ -132,6 +132,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px}
 @media(max-width:720px){.matches-grid{grid-template-columns:1fr}.matches-hero{grid-template-columns:minmax(0,1fr) 112px;padding:20px}.matches-hero h3{font-size:21px}.matches-live-summary{padding:13px 8px}.matches-live-summary strong{font-size:31px}.matches-toolbar{align-items:flex-start}.match-filters{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.match-filter{padding:9px 5px}.matches-metrics{max-width:none}}
 @media(max-width:420px){.matches-hero{grid-template-columns:1fr}.matches-live-summary{grid-template-columns:auto auto auto;justify-content:start;justify-items:start;align-items:center}.matches-live-summary strong{font-size:22px}.matches-live-summary small{font-size:10px}.match-score-pro .team-mark{width:43px;height:43px}.score-center{min-width:75px}.score-center .score-number{font-size:23px}}
 
+/* Match filters: clearer touch targets on small screens */
+@media(max-width:520px){.match-filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.match-filter{min-height:40px;padding:10px 7px;font-size:12px}}
+
 
 /* Responsive league overflow fix */
 #content,.section,.section>.data-list,.league-shell,.league-competition,.group-panel,.group-panel .standings-wrap,.group-panel .standings-scroll{min-width:0;max-width:100%;width:100%}
