@@ -24,6 +24,11 @@ textarea{min-height:100px;resize:vertical}.btn{border:0;border-radius:10px;backg
 <section id="dashboard" class="hidden">
 <div class="panel"><div class="row" style="align-items:center"><div><h2>مرحباً بك في لوحة الإدارة</h2><div class="muted" id="adminEmail"></div></div><button class="btn light" id="logout" type="button">تسجيل الخروج</button></div><div id="adminMsg" class="msg ok">تم التحقق من صلاحية مسؤول اللجنة.</div></div>
 <div class="panel"><h2>إضافة فريق</h2><form id="teamForm"><label>اسم الفريق</label><input id="teamName" required maxlength="120"><label>الاسم المختصر (اختياري)</label><input id="teamShort" maxlength="30"><button class="btn gold" type="submit">حفظ الفريق</button></form><div id="teamsList"></div></div>
+<div class="panel"><h2>إضافة لاعب</h2>
+<form id="playerForm"><label>اسم اللاعب الكامل</label><input id="playerName" required maxlength="140">
+<div class="row"><div><label>الفريق</label><select id="playerTeam" required><option value="">اختر الفريق</option></select></div><div><label>مركز اللعب</label><select id="playerPosition"><option value="">غير محدد</option><option>حارس مرمى</option><option>مدافع</option><option>ظهير أيمن</option><option>ظهير أيسر</option><option>وسط دفاعي</option><option>وسط</option><option>وسط هجومي</option><option>جناح أيمن</option><option>جناح أيسر</option><option>مهاجم</option></select></div></div>
+<label>رقم القميص (اختياري)</label><input id="playerNumber" type="number" min="1" max="99">
+<button class="btn gold" type="submit">حفظ اللاعب</button></form><div id="playersList"></div></div>
 <div class="panel"><h2>إضافة خبر</h2><form id="newsForm"><label>عنوان الخبر</label><input id="newsTitle" required maxlength="180"><label>نص الخبر</label><textarea id="newsBody" required></textarea><label>حالة الخبر</label><select id="newsStatus"><option value="draft">مسودة — لا يظهر للجمهور</option><option value="published">منشور — يظهر للجمهور</option></select><button class="btn gold" type="submit">حفظ الخبر</button></form></div>
 <div class="panel"><h2>إضافة قرار رسمي</h2><form id="decisionForm"><label>رقم القرار (اختياري)</label><input id="decisionNumber" maxlength="60"><label>عنوان القرار</label><input id="decisionTitle" required maxlength="180"><label>نص القرار</label><textarea id="decisionBody" required></textarea><div class="row"><div><label>تاريخ الإصدار</label><input id="decisionDate" type="date"></div><div><label>الحالة</label><select id="decisionStatus"><option value="draft">مسودة — لا يظهر للجمهور</option><option value="published">منشور — يظهر للجمهور</option></select></div></div><button class="btn gold" type="submit">حفظ القرار</button></form></div>
 </section>
@@ -43,7 +48,7 @@ async function enter(user){
  await loadTeams();
 }
 async function loadTeams(){
- const {data,error}=await db.from('teams').select('name,short_name,is_active').order('name');
+ const {data,error}=await db.from('teams').select('id,name,short_name,is_active').order('name');
  if(error){$('teamsList').textContent='تعذر تحميل الفرق: '+error.message;return}
  $('teamsList').innerHTML=data.length?data.map(t=>'<div class="item"><strong>'+safe(t.name)+'</strong>'+(t.short_name?' — '+safe(t.short_name):'')+' <span class="muted">'+(t.is_active?'نشط':'غير نشط')+'</span></div>').join(''):'<p class="muted">لا توجد فرق مسجلة بعد.</p>';
 }
@@ -51,6 +56,7 @@ function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('loginMsg','جارٍ التحقق...');const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('loginMsg','تعذر تسجيل الدخول: '+error.message,'bad');return}await enter(data.user)});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
 $('teamForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('teams').insert({name:$('teamName').value.trim(),short_name:$('teamShort').value.trim()||null});if(error){msg('adminMsg','تعذر حفظ الفريق: '+error.message,'bad');return}$('teamForm').reset();msg('adminMsg','تم حفظ الفريق بنجاح.','ok');await loadTeams()});
+$('playerForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('playerNumber').value;const {error}=await db.from('players').insert({full_name:$('playerName').value.trim(),team_id:$('playerTeam').value,position:$('playerPosition').value||null,shirt_number:n?Number(n):null});if(error){msg('adminMsg','تعذر حفظ اللاعب: '+error.message,'bad');return}$('playerForm').reset();msg('adminMsg','تم حفظ اللاعب بنجاح.','ok');await loadPlayers()});
 $('newsForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('newsStatus').value;const {error}=await db.from('news').insert({title:$('newsTitle').value.trim(),body:$('newsBody').value.trim(),status,published_at:status==='published'?new Date().toISOString():null});if(error){msg('adminMsg','تعذر حفظ الخبر: '+error.message,'bad');return}$('newsForm').reset();msg('adminMsg','تم حفظ الخبر بنجاح.','ok')});
 $('decisionForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('decisionStatus').value;const {error}=await db.from('official_decisions').insert({decision_number:$('decisionNumber').value.trim()||null,title:$('decisionTitle').value.trim(),body:$('decisionBody').value.trim(),issued_on:$('decisionDate').value||null,status});if(error){msg('adminMsg','تعذر حفظ القرار: '+error.message,'bad');return}$('decisionForm').reset();msg('adminMsg','تم حفظ القرار بنجاح.','ok')});
 (async()=>{const {data}=await db.auth.getSession();if(data.session?.user)await enter(data.session.user)})();
