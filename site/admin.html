@@ -76,15 +76,16 @@ async function loadTeams(){
  await loadPlayers();
 }
 async function loadPlayers(){
- const {data,error}=await db.from('players').select('id,full_name,position,shirt_number,teams(name)').order('full_name');
+ const {data,error}=await db.from('players').select('id,full_name,position,shirt_number,is_active,teams(name)').order('full_name');
  if(error){$('playersList').textContent='تعذر تحميل اللاعبين: '+error.message;return}
- $('playersList').innerHTML=data.length?'<h3>اللاعبون المسجلون</h3>'+data.map(p=>'<div class="item"><strong>'+safe(p.full_name)+'</strong> — '+safe(p.teams?.name||'بدون فريق')+(p.position?' — '+safe(p.position):'')+(p.shirt_number?' — رقم '+p.shirt_number:'')+'<div><button class="btn light" type="button" data-delete-player="'+p.id+'">حذف اللاعب</button></div></div>').join(''):'<p class="muted">لا يوجد لاعبون مسجلون بعد.</p>';
- $('playersList').querySelectorAll('[data-delete-player]').forEach(button=>button.addEventListener('click',async()=>{
-  if(!confirm('هل تريد حذف هذا اللاعب؟ قد تمنع سجلات المباريات حذف لاعب مرتبط بأحداث مسجلة.'))return;
-  button.disabled=true;button.textContent='جارٍ الحذف...';
-  const {error:deleteError}=await db.from('players').delete().eq('id',button.dataset.deletePlayer);
-  if(deleteError){msg('adminMsg','تعذر حذف اللاعب: '+deleteError.message,'bad');button.disabled=false;button.textContent='حذف اللاعب';return}
-  msg('adminMsg','تم حذف اللاعب.','ok');await loadPlayers();
+ $('playersList').innerHTML=data.length?'<h3>اللاعبون المسجلون</h3>'+data.map(p=>'<div class="item"><strong>'+safe(p.full_name)+'</strong> — '+safe(p.teams?.name||'بدون فريق')+(p.position?' — '+safe(p.position):'')+(p.shirt_number?' — رقم '+p.shirt_number:'')+'<div class="muted">'+(p.is_active?'نشط':'موقوف')+'</div><div><button class="btn light" type="button" data-toggle-player="'+p.id+'" data-next-active="'+(!p.is_active)+'">'+(p.is_active?'إيقاف اللاعب':'إعادة تفعيل اللاعب')+'</button></div></div>').join(''):'<p class="muted">لا يوجد لاعبون مسجلون بعد.</p>';
+ $('playersList').querySelectorAll('[data-toggle-player]').forEach(button=>button.addEventListener('click',async()=>{
+  const activate=button.dataset.nextActive==='true';
+  if(!confirm(activate?'إعادة تفعيل هذا اللاعب؟':'إيقاف هذا اللاعب؟ ستبقى أهدافه وإحصائياته محفوظة.'))return;
+  button.disabled=true;button.textContent='جارٍ التحديث...';
+  const {error:updateError}=await db.from('players').update({is_active:activate}).eq('id',button.dataset.togglePlayer);
+  if(updateError){msg('adminMsg','تعذر تحديث حالة اللاعب: '+updateError.message,'bad');button.disabled=false;button.textContent=activate?'إعادة تفعيل اللاعب':'إيقاف اللاعب';return}
+  msg('adminMsg',activate?'تمت إعادة تفعيل اللاعب.':'تم إيقاف اللاعب مع الاحتفاظ بسجلاته.','ok');await loadPlayers();
  }));
 }
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
