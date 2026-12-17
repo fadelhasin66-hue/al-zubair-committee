@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d35"><title>إدارة لجنة شباب الزبير الأولى</title>
+<style>
+:root{--navy:#101d35;--navy2:#182b4b;--gold:#d6ad55;--paper:#f4f6fa;--ink:#17243a;--muted:#68758a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:22px 18px;border-bottom:4px solid var(--gold)}
+.wrap{max-width:900px;margin:auto}h1{font-size:21px;margin:0 0 6px}header p{margin:0;color:#e4d3ad;font-size:13px}
+main{max-width:900px;margin:26px auto;padding:0 16px}.panel{background:#fff;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 5px 22px #13223a0b}
+h2{font-size:19px;color:var(--navy);margin:0 0 16px}label{display:block;font-size:14px;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccd4e0;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:100px;resize:vertical}.btn{border:0;border-radius:10px;background:var(--navy);color:#fff;padding:12px 18px;font:inherit;cursor:pointer;margin-top:14px}.btn.gold{background:var(--gold);color:var(--navy)}.btn.light{background:#e9edf4;color:var(--navy)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}.msg{padding:12px;border-radius:10px;background:#f1f3f7;color:var(--muted);line-height:1.7;margin-top:12px}.ok{background:#e8f6ec;color:#176534}.bad{background:#fff0ed;color:#9d3024}.item{padding:12px;border:1px solid #e5e9f0;border-radius:10px;margin-top:9px}.muted{color:var(--muted);font-size:13px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.panel{padding:17px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>لوحة إدارة لجنة شباب الزبير الأولى</h1><p>دخول خاص بإدارة اللجنة — الرياضة حب، طاعة، احترام</p></div></header>
+<main>
+<section id="login" class="panel"><h2>تسجيل دخول المسؤول</h2>
+<form id="loginForm"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">دخول</button></form>
+<div id="loginMsg" class="msg">سجّل الدخول بالبريد وكلمة المرور اللذين أنشأتهما في Supabase.</div></section>
+<section id="dashboard" class="hidden">
+<div class="panel"><div class="row" style="align-items:center"><div><h2>مرحباً بك في لوحة الإدارة</h2><div class="muted" id="adminEmail"></div></div><button class="btn light" id="logout" type="button">تسجيل الخروج</button></div><div id="adminMsg" class="msg ok">تم التحقق من صلاحية مسؤول اللجنة.</div></div>
+<div class="panel"><h2>إضافة فريق</h2><form id="teamForm"><label>اسم الفريق</label><input id="teamName" required maxlength="120"><label>الاسم المختصر (اختياري)</label><input id="teamShort" maxlength="30"><button class="btn gold" type="submit">حفظ الفريق</button></form><div id="teamsList"></div></div>
+<div class="panel"><h2>إضافة خبر</h2><form id="newsForm"><label>عنوان الخبر</label><input id="newsTitle" required maxlength="180"><label>نص الخبر</label><textarea id="newsBody" required></textarea><label>حالة الخبر</label><select id="newsStatus"><option value="draft">مسودة — لا يظهر للجمهور</option><option value="published">منشور — يظهر للجمهور</option></select><button class="btn gold" type="submit">حفظ الخبر</button></form></div>
+<div class="panel"><h2>إضافة قرار رسمي</h2><form id="decisionForm"><label>رقم القرار (اختياري)</label><input id="decisionNumber" maxlength="60"><label>عنوان القرار</label><input id="decisionTitle" required maxlength="180"><label>نص القرار</label><textarea id="decisionBody" required></textarea><div class="row"><div><label>تاريخ الإصدار</label><input id="decisionDate" type="date"></div><div><label>الحالة</label><select id="decisionStatus"><option value="draft">مسودة — لا يظهر للجمهور</option><option value="published">منشور — يظهر للجمهور</option></select></div></div><button class="btn gold" type="submit">حفظ القرار</button></form></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://nrlsdmvandxszmtyhkgb.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5wFDREeN9Kzd4Y1-gyK2zw_0qZD6Tlm';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+const msg=(id,text,kind='')=>{$(id).textContent=text;$(id).className='msg '+kind};
+async function enter(user){
+ $('login').classList.add('hidden');
+ const {data,error}=await db.from('committee_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(error||!data){await db.auth.signOut();$('login').classList.remove('hidden');msg('loginMsg','هذا الحساب غير مضاف إلى مسؤولي اللجنة. راجع مسؤول قاعدة البيانات.','bad');return}
+ $('dashboard').classList.remove('hidden');$('adminEmail').textContent=user.email||'';
+ await loadTeams();
+}
+async function loadTeams(){
+ const {data,error}=await db.from('teams').select('name,short_name,is_active').order('name');
+ if(error){$('teamsList').textContent='تعذر تحميل الفرق: '+error.message;return}
+ $('teamsList').innerHTML=data.length?data.map(t=>'<div class="item"><strong>'+safe(t.name)+'</strong>'+(t.short_name?' — '+safe(t.short_name):'')+' <span class="muted">'+(t.is_active?'نشط':'غير نشط')+'</span></div>').join(''):'<p class="muted">لا توجد فرق مسجلة بعد.</p>';
+}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('loginMsg','جارٍ التحقق...');const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('loginMsg','تعذر تسجيل الدخول: '+error.message,'bad');return}await enter(data.user)});
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
+$('teamForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('teams').insert({name:$('teamName').value.trim(),short_name:$('teamShort').value.trim()||null});if(error){msg('adminMsg','تعذر حفظ الفريق: '+error.message,'bad');return}$('teamForm').reset();msg('adminMsg','تم حفظ الفريق بنجاح.','ok');await loadTeams()});
+$('newsForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('newsStatus').value;const {error}=await db.from('news').insert({title:$('newsTitle').value.trim(),body:$('newsBody').value.trim(),status,published_at:status==='published'?new Date().toISOString():null});if(error){msg('adminMsg','تعذر حفظ الخبر: '+error.message,'bad');return}$('newsForm').reset();msg('adminMsg','تم حفظ الخبر بنجاح.','ok')});
+$('decisionForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('decisionStatus').value;const {error}=await db.from('official_decisions').insert({decision_number:$('decisionNumber').value.trim()||null,title:$('decisionTitle').value.trim(),body:$('decisionBody').value.trim(),issued_on:$('decisionDate').value||null,status});if(error){msg('adminMsg','تعذر حفظ القرار: '+error.message,'bad');return}$('decisionForm').reset();msg('adminMsg','تم حفظ القرار بنجاح.','ok')});
+(async()=>{const {data}=await db.auth.getSession();if(data.session?.user)await enter(data.session.user)})();
+</script></body></html>
