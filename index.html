@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d35"><title>لجنة شباب الزبير الأولى</title>
+<style>
+:root{--navy:#101d35;--navy2:#182b4b;--gold:#d6ad55;--paper:#f4f6fa;--ink:#17243a;--muted:#68758a}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--paper);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;padding:22px max(5vw,18px);border-bottom:4px solid var(--gold)}
+.wrap{max-width:1100px;margin:auto}.brand{display:flex;align-items:center;gap:14px}.mark{width:52px;height:52px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-weight:bold;font-size:20px}.brand h1{font-size:20px;margin:0 0 6px}.brand p{margin:0;color:#e4d3ad;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}nav button{border:1px solid #ffffff35;background:#ffffff10;color:white;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:14px}nav button.active,nav button:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+main{max-width:1100px;margin:28px auto;padding:0 18px}.hero{background:white;border-radius:18px;padding:28px;box-shadow:0 8px 28px #13223a0d;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}.hero h2{font-size:27px;margin:0 0 12px;color:var(--navy)}.hero p{line-height:1.9;color:var(--muted);margin:0}.tag{display:inline-block;color:#77591e;background:#f7edda;border-radius:30px;padding:7px 12px;font-size:12px;margin-bottom:14px}.hero-box{background:var(--navy);color:white;padding:22px;border-radius:14px}.hero-box strong{color:var(--gold);font-size:17px}.hero-box p{color:#d8e0ec;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.card{background:white;padding:18px;border-radius:14px;box-shadow:0 5px 20px #13223a08}.card small{color:var(--muted)}.card h3{margin:10px 0 5px;color:var(--navy);font-size:18px}.section{background:white;border-radius:16px;padding:22px;margin-top:18px}.section h2{margin:0 0 12px;color:var(--navy);font-size:20px}.empty{padding:18px;background:#f7f8fb;border:1px dashed #cbd3df;border-radius:12px;color:var(--muted);line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:22px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.card{padding:14px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="brand"><div class="mark">ز</div><div><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p></div></div>
+<nav id="nav"><button class="active" data-page="home">الرئيسية</button><button data-page="league">الدوري</button><button data-page="teams">الفرق واللاعبون</button><button data-page="matches">المباريات والنتائج</button><button data-page="news">الأخبار والقرارات</button></nav></div></header>
+<main class="wrap" id="content">
+<section class="hero"><div><span class="tag">المنصة الرسمية</span><h2>أهلاً بكم في منصة لجنة شباب الزبير الأولى</h2><p>منصة لمتابعة البطولات والفرق واللاعبين والمباريات والنتائج والأخبار الرسمية، مع تحديث المعلومات من إدارة اللجنة.</p></div><div class="hero-box"><strong>موسم الدوري</strong><p>نظام البطولة: مجموعتان، في كل مجموعة 8 فرق، ويتأهل متصدر كل مجموعة إلى المباراة النهائية لتحديد البطل.</p></div></section>
+<div class="grid"><article class="card"><small>البطولات</small><h3>إدارة المنافسات</h3><small>عرض البطولات والمواسم</small></article><article class="card"><small>الفرق</small><h3>ملفات الفرق</h3><small>القوائم والأجهزة الفنية</small></article><article class="card"><small>المباريات</small><h3>الجدول والنتائج</h3><small>المواعيد والنتائج الرسمية</small></article><article class="card"><small>الأخبار</small><h3>آخر التحديثات</h3><small>الأخبار والقرارات</small></article></div>
+<section class="section"><h2>آخر التحديثات</h2><div class="empty">لا توجد بيانات منشورة حالياً. ستظهر هنا أخبار اللجنة ونتائج المباريات بعد إدخالها واعتمادها من الإدارة.</div></section>
+</main><footer>لجنة شباب الزبير الأولى © <span id="year"></span> — الرياضة حب، طاعة، احترام</footer>
+<script>
+const pages={home:['الرئيسية','أهلاً بكم في منصة لجنة شباب الزبير الأولى','منصة اللجنة الرسمية لمتابعة البطولات والفرق واللاعبين والمباريات والأخبار.'],league:['الدوري','بطولة الدوري','النظام المعتمد: مجموعتان، في كل مجموعة 8 فرق. يتأهل متصدر المجموعة الأولى لمواجهة متصدر المجموعة الثانية في النهائي.'],teams:['الفرق واللاعبون','الفرق والملفات الرياضية','ستُعرض هنا بيانات الفرق وقوائم اللاعبين وملفاتهم الرياضية بعد ربط قاعدة البيانات.'],matches:['المباريات والنتائج','المباريات والنتائج','ستُعرض هنا مواعيد المباريات والنتائج والترتيب والإحصائيات بعد إدخال البيانات الرسمية.'],news:['الأخبار والقرارات','الأخبار والقرارات الرسمية','ستُنشر هنا أخبار اللجنة وقراراتها المعتمدة.']};
+const content=document.getElementById('content');document.getElementById('year').textContent=new Date().getFullYear();
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));const p=pages[b.dataset.page];content.innerHTML='<section class="section"><span class="tag">'+p[0]+'</span><h2>'+p[1]+'</h2><div class="empty">'+p[2]+'<br><br>هذه الواجهة أولية، وسيتم استكمال وظائف الإدارة والبيانات في المراحل التالية.</div></section>';});
+</script></body></html>
