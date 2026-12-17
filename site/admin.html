@@ -31,6 +31,7 @@ textarea{min-height:100px;resize:vertical}.btn{border:0;border-radius:10px;backg
 <button class="btn gold" type="submit">حفظ اللاعب</button></form><div id="playersList"></div></div>
 <div class="panel"><h2>إنشاء بطولة / موسم</h2>
 <form id="competitionForm"><label>اسم الموسم</label><input id="seasonName" required placeholder="مثال: موسم 2026"><label>اسم البطولة</label><input id="competitionName" required placeholder="مثال: دوري لجنة شباب الزبير الأولى"><button class="btn gold" type="submit">إنشاء البطولة والمجموعتين</button></form><div id="competitionsList"></div></div>
+<div class="panel"><h2>أرشفة موسم مكتمل</h2><label>اختر الموسم</label><select id="archiveSeasonSelect"><option value="">اختر الموسم</option></select><p class="muted">سيتم اعتماد الموسم والبطولات المرتبطة به كمنتهية، مع الاحتفاظ بجميع النتائج والسجلات.</p><button class="btn gold" id="archiveSeasonBtn" type="button">اعتماد الموسم ونقله للأرشيف</button><div id="archiveAdminMsg" class="muted"></div></div>
 <div class="panel"><h2>توزيع الفرق على المجموعتين</h2>
 <label>البطولة</label><select id="assignCompetition"><option value="">اختر البطولة</option></select>
 <div class="row"><div><label>المجموعة</label><select id="assignGroup"><option value="">اختر المجموعة</option></select></div><div><label>الفريق</label><select id="assignTeam"><option value="">اختر الفريق</option></select></div></div>
@@ -61,6 +62,7 @@ async function enter(user){
  $('dashboard').classList.remove('hidden');$('adminEmail').textContent=user.email||'';
  await loadTeams();
  await loadCompetitionOptions();
+ await loadArchiveOptions();
  $('assignCompetition').innerHTML='<option value="">اختر البطولة</option>'+competitionsCache.map(c=>'<option value="'+c.id+'">'+safe(c.name)+'</option>').join('');
  await loadMatchTeams();
 }
@@ -81,6 +83,24 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('login
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
 $('teamForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('teams').insert({name:$('teamName').value.trim(),short_name:$('teamShort').value.trim()||null});if(error){msg('adminMsg','تعذر حفظ الفريق: '+error.message,'bad');return}$('teamForm').reset();msg('adminMsg','تم حفظ الفريق بنجاح.','ok');await loadTeams()});
 $('playerForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('playerNumber').value;const {error}=await db.from('players').insert({full_name:$('playerName').value.trim(),team_id:$('playerTeam').value,position:$('playerPosition').value||null,shirt_number:n?Number(n):null});if(error){msg('adminMsg','تعذر حفظ اللاعب: '+error.message,'bad');return}$('playerForm').reset();msg('adminMsg','تم حفظ اللاعب بنجاح.','ok');await loadPlayers()});
+async function loadArchiveOptions(){
+ const {data,error}=await db.from('seasons').select('id,name,status').order('created_at',{ascending:false});
+ if(error){$('archiveAdminMsg').textContent='تعذر تحميل المواسم: '+error.message;return}
+ const open=(data||[]).filter(x=>x.status!=='completed');
+ $('archiveSeasonSelect').innerHTML='<option value="">اختر الموسم</option>'+open.map(x=>'<option value="'+x.id+'">'+safe(x.name)+' — '+safe(x.status)+'</option>').join('');
+ if(!open.length)$('archiveAdminMsg').textContent='لا توجد مواسم قابلة للأرشفة حالياً.';
+}
+$('archiveSeasonBtn').addEventListener('click',async()=>{
+ const id=$('archiveSeasonSelect').value;
+ if(!id){msg('archiveAdminMsg','اختر الموسم أولاً.','bad');return}
+ if(!confirm('تأكيد اعتماد هذا الموسم وجميع بطولاته كمنتهية ونقله إلى الأرشيف؟'))return;
+ const {error:competitionError}=await db.from('competitions').update({status:'completed'}).eq('season_id',id);
+ if(competitionError){msg('archiveAdminMsg','تعذر إنهاء البطولات: '+competitionError.message,'bad');return}
+ const {error:seasonError}=await db.from('seasons').update({status:'completed'}).eq('id',id);
+ if(seasonError){msg('archiveAdminMsg','تم إنهاء البطولات لكن تعذر إنهاء الموسم: '+seasonError.message,'bad');return}
+ msg('archiveAdminMsg','تم اعتماد الموسم والبطولات كمنتهية. ستظهر في أرشيف الموقع العام.','ok');
+ await loadArchiveOptions();await loadCompetitionOptions();
+});
 async function loadCompetitionOptions(){
  const {data,error}=await db.from('competitions').select('id,name,status,competition_groups(id,name,group_order)').order('created_at',{ascending:false});
  if(error){$('competitionsList').textContent='تعذر تحميل البطولات: '+error.message;return}
