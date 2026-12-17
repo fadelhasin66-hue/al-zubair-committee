@@ -40,6 +40,11 @@ async function loadMatch(){
  const score=m.status==='scheduled'?'VS':(m.home_score??'–')+' : '+(m.away_score??'–');
  document.title=home+' × '+away+' | مركز المباراة';
  app.innerHTML='<section class="hero"><div class="kicker">✦ مركز المباراة</div><div class="comp">'+esc(m.competition?.name||'مباراة رسمية')+' · '+esc(m.group?.name||'')+'</div><div class="score"><div class="team"><div class="mark">'+esc(home.slice(0,1))+'</div>'+esc(home)+'</div><div><div class="numbers">'+esc(score)+'</div><div class="state">'+status+'</div></div><div class="team"><div class="mark">'+esc(away.slice(0,1))+'</div>'+esc(away)+'</div></div><div class="meta"><span>◷ '+esc(dateLabel(m.kickoff_at))+'</span><span>⌖ '+esc(m.venue||'الملعب غير محدد')+'</span><span>'+esc(m.round_number?'الجولة '+m.round_number:'مواجهة رسمية')+'</span></div></section><div class="grid"><section class="panel"><h2>أحداث المباراة</h2><div class="empty">ستظهر الأهداف والبطاقات والتبديلات هنا عند تفعيل تسجيل أحداث المباراة من لوحة الإدارة.</div></section><section class="panel"><h2>التشكيلات</h2><div class="empty">ستظهر تشكيلة الفريقين وأسماء اللاعبين هنا عند إضافة التشكيلات للمباراة.</div></section><section class="panel"><h2>إحصائيات المباراة</h2><div class="empty">إحصائيات الاستحواذ والتسديدات والركنيات ستظهر هنا عند تسجيلها.</div></section><section class="panel"><h2>معلومات إضافية</h2><div class="empty">'+(m.notes?esc(m.notes):'لا توجد ملاحظات إضافية للمباراة.')+'</div></section></div>';
+ const eventsBox=app.querySelector('.grid .panel .empty');
+ const {data:goals,error:goalsError}=await db.from('match_goals').select('id,minute,team:teams(name),scorer:players!match_goals_scorer_player_id_fkey(full_name),assist:players!match_goals_assist_player_id_fkey(full_name)').eq('match_id',id).order('minute',{ascending:true});
+ if(goalsError){eventsBox.textContent='تعذر تحميل أحداث المباراة حالياً.';}
+ else if(!goals||!goals.length){eventsBox.textContent='لم تُسجّل أهداف أو أحداث لهذه المباراة بعد.';}
+ else{eventsBox.className='';eventsBox.innerHTML=goals.map(g=>'<div class="event"><span class="minute">'+esc(g.minute?g.minute+'′':'—')+'</span><span>⚽ '+esc(g.scorer?.full_name||'لاعب')+' <small>('+esc(g.team?.name||'فريق')+')</small>'+(g.assist?.full_name?' <span>· صناعة: '+esc(g.assist.full_name)+'</span>':'')+'</span></div>').join('');}
 }
 loadMatch();
 </script>
