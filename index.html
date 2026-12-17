@@ -2,7 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101d35"><title>لجنة شباب الزبير الأولى</title>
+<meta name="theme-color" content="#101d35">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لجنة شباب الزبير">
+<meta name="mobile-web-app-capable" content="yes"><title>لجنة شباب الزبير الأولى</title>
 <style>
 :root{--navy:#101d35;--navy2:#182b4b;--gold:#d6ad55;--paper:#f4f6fa;--ink:#17243a;--muted:#68758a}
 *{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--paper);color:var(--ink)}
@@ -539,4 +546,10 @@ async function showPage(page){
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.page==='home'){location.reload();return}showPage(b.dataset.page)});
 (async()=>{try{const {error}=await db.from('teams').select('id').limit(1);if(error)throw error;connection.textContent='متصل بقاعدة بيانات اللجنة';connection.className='status ok';await loadHomeNews()}catch(e){connection.textContent='تعذر الاتصال بقاعدة البيانات — تحقق من إعدادات API';connection.className='status bad';document.getElementById('home-news').textContent='لا يمكن تحميل الأخبار حالياً.'}})();
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+</script>
+</body></html>
