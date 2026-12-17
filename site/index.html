@@ -270,6 +270,53 @@ header.official-header{padding:18px 0 17px;background:radial-gradient(circle at 
  .league-qualify{font-size:12px;padding:14px}
 }
 
+
+/* Fit both group standings fully on screen — no horizontal scrolling */
+#content .league-shell,#content .league-competition,#content .group-panel,
+#content .group-panel .standings-wrap,#content .group-panel .standings-scroll{width:100%;max-width:100%;min-width:0}
+#content .group-panel .standings-wrap{overflow:visible}
+#content .group-panel .standings-scroll{overflow:visible}
+#content .group-panel .standings-table{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse}
+#content .group-panel .standings-table th,
+#content .group-panel .standings-table td{white-space:normal;overflow-wrap:anywhere}
+#content .group-panel .standings-table th:first-child,
+#content .group-panel .standings-table td:first-child{position:static;min-width:0!important;width:29%;padding-right:5px;padding-left:3px}
+#content .group-panel .standings-table th:not(:first-child),
+#content .group-panel .standings-table td:not(:first-child){width:7.88%;padding-left:1px;padding-right:1px;text-align:center}
+#content .standing-team{gap:3px;align-items:center}
+#content .standing-rank{width:19px;height:19px;flex:0 0 19px;border-radius:6px;font-size:9px}
+#content .standing-team-mark{display:none}
+#content .standing-team-name{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+#content .standing-qualify{font-size:8px;line-height:1.2}
+@media(max-width:600px){
+ #content .league-shell{padding:8px}
+ #content .league-competition{padding:10px}
+ #content .group-panel{overflow:hidden}
+ #content .group-panel-head{padding:10px}
+ #content .group-panel .standings-table{min-width:0!important;width:100%;table-layout:fixed}
+ #content .group-panel .standings-table th{font-size:9px;padding:8px 1px;line-height:1.2;letter-spacing:-.3px}
+ #content .group-panel .standings-table td{font-size:10px;padding:9px 1px;line-height:1.25}
+ #content .group-panel .standings-table th:first-child,
+ #content .group-panel .standings-table td:first-child{width:27%;padding-right:4px}
+ #content .group-panel .standings-table th:not(:first-child),
+ #content .group-panel .standings-table td:not(:first-child){width:8.11%}
+ #content .standing-team{gap:2px}
+ #content .standing-rank{width:16px;height:16px;flex-basis:16px;font-size:8px}
+ #content .standing-team-name{font-size:9px;line-height:1.25}
+ #content .standing-qualify{font-size:7px}
+ #content .standing-pts{font-size:11px}
+ #content .group-foot{gap:5px;padding:9px 7px;font-size:9px}
+}
+@media(max-width:360px){
+ #content .group-panel .standings-table th{font-size:8px}
+ #content .group-panel .standings-table td{font-size:9px}
+ #content .group-panel .standings-table th:first-child,
+ #content .group-panel .standings-table td:first-child{width:25%}
+ #content .group-panel .standings-table th:not(:first-child),
+ #content .group-panel .standings-table td:not(:first-child){width:8.33%}
+ #content .standing-team-name{font-size:8px}
+}
+
 </style></head>
 <body>
 <header class="official-header"><div class="wrap official-header-inner"><div class="brand"><div class="mark logo-placeholder" aria-label="موضع شعار اللجنة الأصلي مؤقتاً">ز</div><div class="brand-copy"><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p><small>AL-ZUBAIR FIRST YOUTH COMMITTEE</small></div></div>
