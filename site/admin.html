@@ -78,7 +78,7 @@ async function loadTeams(){
 async function loadPlayers(){
  const {data,error}=await db.from('players').select('id,full_name,position,shirt_number,is_active,teams(name)').order('full_name');
  if(error){$('playersList').textContent='تعذر تحميل اللاعبين: '+error.message;return}
- $('playersList').innerHTML=data.length?'<h3>اللاعبون المسجلون</h3>'+data.map(p=>'<div class="item"><strong>'+safe(p.full_name)+'</strong> — '+safe(p.teams?.name||'بدون فريق')+(p.position?' — '+safe(p.position):'')+(p.shirt_number?' — رقم '+p.shirt_number:'')+'<div class="muted">'+(p.is_active?'نشط':'موقوف')+'</div><div><button class="btn light" type="button" data-delete-player="'+p.id+'">حذف اللاعب</button></div></div>').join(''):'<p class="muted">لا يوجد لاعبون مسجلون بعد.</p>';
+ $('playersList').innerHTML=data.length?'<h3>اللاعبون المسجلون</h3>'+data.map(p=>'<div class="item"><strong>'+safe(p.full_name)+'</strong> — '+safe(p.teams?.name||'بدون فريق')+(p.position?' — '+safe(p.position):'')+(p.shirt_number?' — رقم '+p.shirt_number:'')+'<div><button class="btn light" type="button" data-delete-player="'+p.id+'">حذف اللاعب</button></div></div>').join(''):'<p class="muted">لا يوجد لاعبون مسجلون بعد.</p>';
  $('playersList').querySelectorAll('[data-delete-player]').forEach(button=>button.addEventListener('click',async()=>{
   if(!confirm('حذف اللاعب نهائياً؟ سيتم حذف جميع أحداث الأهداف والصناعات المرتبطة به أيضاً، ولا يمكن التراجع عن ذلك.'))return;
   button.disabled=true;button.textContent='جارٍ الحذف...';
