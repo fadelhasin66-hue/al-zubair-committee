@@ -76,6 +76,52 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px}
 .group-foot strong{color:#273a56}
 @media(max-width:520px){.league-hero{padding:21px}.league-hero h3{font-size:21px}.league-stats{gap:7px}.league-stat{padding:10px 8px}.league-stat b{font-size:18px}.league-comp-title{font-size:16px}.group-panel-head{padding:11px}.group-panel .standings-table th,.group-panel .standings-table td{padding:11px 8px}.league-qualify{align-items:flex-start}.group-panel .standings-table{min-width:650px}}
 
+
+/* Premium match centre */
+.matches-hub{display:grid;gap:18px}
+.matches-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:18px;padding:25px;border-radius:22px;background:radial-gradient(circle at 8% 8%,#36547e 0,transparent 34%),linear-gradient(125deg,#0b172b,#1c3558 72%,#263f61);color:#fff;box-shadow:0 18px 40px #101d3528}
+.matches-hero:after{content:"";position:absolute;left:-55px;bottom:-115px;width:240px;height:240px;border:1px solid #d6ad5540;border-radius:50%;box-shadow:0 0 0 24px #d6ad5510,0 0 0 48px #d6ad5508;pointer-events:none}
+.matches-hero-copy{position:relative;z-index:1}
+.matches-kicker{display:inline-flex;padding:7px 11px;border:1px solid #d6ad5570;border-radius:30px;color:#f2d99f;background:#d6ad5514;font-size:11px;font-weight:800}
+.matches-hero h3{margin:13px 0 5px;color:#fff;font-size:25px}
+.matches-hero p{max-width:600px;margin:0;color:#d4dfef;font-size:13px;line-height:1.9}
+.matches-live-summary{position:relative;z-index:1;align-self:center;display:grid;justify-items:center;gap:5px;padding:17px 12px;border:1px solid #ffffff25;border-radius:17px;background:#ffffff12}
+.matches-live-label{display:flex;align-items:center;gap:7px;color:#f6dca4;font-size:11px;font-weight:700}
+.matches-live-summary strong{font-size:38px;line-height:1.2;color:#fff}
+.matches-live-summary small{color:#d5dfec;font-size:10px}
+.matches-metrics{position:relative;z-index:1;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:570px}
+.matches-metrics div{padding:11px 13px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff10}
+.matches-metrics b{display:block;color:#f2d99f;font-size:20px;margin-bottom:3px}
+.matches-metrics span{color:#d8e1ef;font-size:11px}
+.matches-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px;border:1px solid #e8edf4;border-radius:17px;background:#fff;box-shadow:0 8px 24px #13223a08}
+.matches-toolbar>div:first-child strong{display:block;color:#142744;font-size:16px}
+.matches-toolbar>div:first-child small{display:block;margin-top:4px;color:#7b8799;font-size:11px}
+.match-filters{display:flex;gap:7px;flex-wrap:wrap}
+.match-filter{border:1px solid #e4e9f0;border-radius:11px;background:#f7f9fc;color:#526078;padding:9px 12px;font:inherit;font-size:11px;cursor:pointer;transition:.2s}
+.match-filter b{margin-right:4px;color:#142744}
+.match-filter.active{border-color:#142744;background:#142744;color:#f4dfad}
+.match-filter.active b{color:#f4dfad}
+.matches-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.match-card-pro{padding:17px;border-radius:18px;background:linear-gradient(150deg,#fff,#f9fbfe);box-shadow:0 9px 25px #13223a0b;transition:transform .2s,box-shadow .2s}
+.match-card-pro:hover{transform:translateY(-2px);box-shadow:0 14px 30px #13223a13}
+.match-pro-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.match-round{margin-top:13px;color:#8994a5;font-size:10px;font-weight:700}
+.match-score-pro{padding:16px 2px 17px;gap:8px}
+.match-score-pro .team-mark{width:52px;height:52px;border-radius:16px;box-shadow:0 5px 14px #13264218}
+.match-score-pro .team-name{font-size:13px;line-height:1.5}
+.score-center{min-width:90px;text-align:center}
+.score-center .score-number{font-size:27px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.score-center .match-vs{margin-top:5px;font-size:10px}
+.match-pro-bottom{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #edf0f5;color:#718096;font-size:11px}
+.match-state.live{display:inline-flex;align-items:center;gap:6px;background:#fff0ee;color:#c34b3d}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e4584c;box-shadow:0 0 0 4px #e4584c20;animation:matchPulse 1.5s infinite}
+@keyframes matchPulse{50%{box-shadow:0 0 0 7px #e4584c08}}
+.matches-empty{grid-column:1/-1;display:grid;justify-items:center;gap:7px;padding:38px 18px;border:1px dashed #d6deea;border-radius:18px;background:#f8fafd;text-align:center;color:#718096}
+.matches-empty span{font-size:30px}.matches-empty b{color:#263a57;font-size:14px}.matches-empty small{font-size:11px}
+.match-card[hidden]{display:none}
+@media(max-width:720px){.matches-grid{grid-template-columns:1fr}.matches-hero{grid-template-columns:minmax(0,1fr) 112px;padding:20px}.matches-hero h3{font-size:21px}.matches-live-summary{padding:13px 8px}.matches-live-summary strong{font-size:31px}.matches-toolbar{align-items:flex-start}.match-filters{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.match-filter{padding:9px 5px}.matches-metrics{max-width:none}}
+@media(max-width:420px){.matches-hero{grid-template-columns:1fr}.matches-live-summary{grid-template-columns:auto auto auto;justify-content:start;justify-items:start;align-items:center}.matches-live-summary strong{font-size:22px}.matches-live-summary small{font-size:10px}.match-score-pro .team-mark{width:43px;height:43px}.score-center{min-width:75px}.score-center .score-number{font-size:23px}}
+
 </style></head>
 <body>
 <header><div class="wrap"><div class="brand"><div class="mark">ز</div><div><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p></div></div>
@@ -120,8 +166,19 @@ async function showPage(page){
    (squad.length?'<div class="data-meta" style="margin-top:10px"><strong>اللاعبون ('+squad.length+')</strong></div>'+squad.map(p=>'<div class="data-meta">• '+esc(p.full_name)+(p.position?' — '+esc(p.position):'')+(p.shirt_number?' — رقم '+esc(p.shirt_number):'')+'</div>').join(''):'<div class="data-meta">لا يوجد لاعبون مسجلون لهذا الفريق حالياً.</div>')+'</article>';
   }).join(''):empty('لا توجد فرق مسجلة حالياً.');
  }else if(page==='matches'){
-  ({data,error}=await db.from('matches').select('kickoff_at,venue,home_score,away_score,status,home_team:teams!matches_home_team_id_fkey(name),away_team:teams!matches_away_team_id_fkey(name),competition:competitions(name,status)').in('status',['scheduled','live','completed']).order('kickoff_at',{ascending:true}).limit(50));
-  html=data?.length?data.map(x=>{const home=x.home_team?.name||'الفريق الأول',away=x.away_team?.name||'الفريق الثاني';const state=x.status==='live'?'مباشرة':x.status==='completed'?'انتهت':'قادمة';return '<article class="match-card"><div class="match-top"><span class="match-league">'+esc(x.competition?.name||'مباراة الدوري')+'</span><span class="match-state '+esc(x.status)+'">'+state+'</span></div><div class="match-score"><div class="match-team"><div class="team-mark">'+esc(home.trim().slice(0,1))+'</div><div class="team-name">'+esc(home)+'</div></div><div style="text-align:center"><div class="score-number">'+(x.home_score??'–')+' : '+(x.away_score??'–')+'</div><div class="match-vs">VS</div></div><div class="match-team"><div class="team-mark">'+esc(away.trim().slice(0,1))+'</div><div class="team-name">'+esc(away)+'</div></div></div><div class="match-bottom"><span>◷ '+esc(x.kickoff_at?new Date(x.kickoff_at).toLocaleString('ar-IQ'):'الموعد غير محدد')+'</span><span>📍 '+esc(x.venue||'الملعب غير محدد')+'</span></div></article>'}).join(''):empty('لا توجد مباريات منشورة حالياً.');
+  ({data,error}=await db.from('matches').select('kickoff_at,venue,round_number,home_score,away_score,status,home_team:teams!matches_home_team_id_fkey(name),away_team:teams!matches_away_team_id_fkey(name),competition:competitions(name,status)').in('status',['scheduled','live','completed']).order('kickoff_at',{ascending:true}).limit(100));
+  const matches=data||[];
+  const liveCount=matches.filter(x=>x.status==='live').length;
+  const doneCount=matches.filter(x=>x.status==='completed').length;
+  const upcomingCount=matches.filter(x=>x.status==='scheduled').length;
+  const dateLabel=x=>{if(!x.kickoff_at)return 'الموعد يحدد لاحقاً';const d=new Date(x.kickoff_at);return Number.isNaN(d.getTime())?'الموعد غير محدد':d.toLocaleString('ar-IQ',{dateStyle:'medium',timeStyle:'short'})};
+  const matchCards=matches.map(x=>{
+   const home=x.home_team?.name||'الفريق الأول',away=x.away_team?.name||'الفريق الثاني';
+   const state=x.status==='live'?'مباشرة':x.status==='completed'?'انتهت':'قادمة';
+   const score=x.status==='scheduled'?'VS':(x.home_score??'–')+' : '+(x.away_score??'–');
+   return '<article class="match-card match-card-pro" data-match-status="'+esc(x.status)+'"><div class="match-pro-top"><span class="match-league">'+esc(x.competition?.name||'مباراة الدوري')+'</span><span class="match-state '+esc(x.status)+'">'+(x.status==='live'?'<i class="live-dot"></i>':'')+state+'</span></div><div class="match-round">'+(x.round_number?'الجولة '+esc(x.round_number):'مواجهة رسمية')+'</div><div class="match-score match-score-pro"><div class="match-team"><div class="team-mark">'+esc(home.trim().slice(0,1))+'</div><div class="team-name">'+esc(home)+'</div></div><div class="score-center"><div class="score-number">'+score+'</div><div class="match-vs">'+(x.status==='completed'?'النتيجة النهائية':x.status==='live'?'نتيجة مباشرة':'موعد المواجهة')+'</div></div><div class="match-team"><div class="team-mark">'+esc(away.trim().slice(0,1))+'</div><div class="team-name">'+esc(away)+'</div></div></div><div class="match-pro-bottom"><span>◷ '+esc(dateLabel(x))+'</span><span>⌖ '+esc(x.venue||'الملعب غير محدد')+'</span></div></article>';
+  }).join('');
+  html='<div class="matches-hub"><section class="matches-hero"><div class="matches-hero-copy"><span class="matches-kicker">✦ مركز المباريات الرسمي</span><h3>المباريات والنتائج</h3><p>كل المواجهات في مكان واحد؛ تابع المباريات القادمة، المباشرة، والنتائج المعتمدة بتحديثات قاعدة بيانات اللجنة.</p></div><div class="matches-live-summary"><span class="matches-live-label"><i class="live-dot"></i> المباريات المباشرة</span><strong>'+liveCount+'</strong><small>مواجهة قيد اللعب</small></div><div class="matches-metrics"><div><b>'+matches.length+'</b><span>إجمالي المباريات</span></div><div><b>'+upcomingCount+'</b><span>قادمة</span></div><div><b>'+doneCount+'</b><span>مكتملة</span></div></div></section><div class="matches-toolbar"><div><strong>جدول المواجهات</strong><small>اختر حالة المباراة لعرض النتائج المطلوبة</small></div><div class="match-filters"><button class="match-filter active" data-match-filter="all">الكل <b>'+matches.length+'</b></button><button class="match-filter" data-match-filter="scheduled">قادمة <b>'+upcomingCount+'</b></button><button class="match-filter" data-match-filter="live">مباشرة <b>'+liveCount+'</b></button><button class="match-filter" data-match-filter="completed">انتهت <b>'+doneCount+'</b></button></div></div><div class="matches-grid">'+(matchCards||'<div class="matches-empty"><span>⚽</span><b>لا توجد مباريات حتى الآن</b><small>ستظهر هنا المواجهات بعد إضافتها واعتمادها من إدارة اللجنة.</small></div>')+'</div></div>';
  }else if(page==='news'){
   const [n,d]=await Promise.all([db.from('news').select('title,body,published_at').eq('status','published').order('published_at',{ascending:false}),db.from('official_decisions').select('title,body,decision_number,issued_on').eq('status','published').order('issued_on',{ascending:false})]);
   error=n.error||d.error;
@@ -158,6 +215,15 @@ async function showPage(page){
   html=data.length?'<div class="league-shell"><section class="league-hero"><span class="league-kicker">✦ منصة المنافسات الرسمية</span><h3>دوري لجنة شباب الزبير الأولى</h3><p>تابع ترتيب الفرق، نتائج المواجهات، والطريق نحو المباراة النهائية. يتم تحديث جدول الترتيب تلقائياً بعد اعتماد نتائج المباريات.</p><div class="league-stats"><div class="league-stat"><b>'+data.length+'</b><span>بطولات نشطة / معروضة</span></div><div class="league-stat"><b>'+totalClubs+'</b><span>فريق مسجل</span></div><div class="league-stat"><b>'+totalPlayed+'</b><span>مباراة مكتملة</span></div></div></section>'+data.map(x=>'<section class="league-competition"><div class="league-comp-top"><div><div class="league-comp-title">'+esc(x.name)+'</div><div class="league-season-label">'+esc(x.season?.name||'الموسم الحالي')+'</div></div><span class="league-active-pill">'+(x.status==='active'?'بطولة مستمرة':'بطولة منتهية')+'</span></div>'+groups.filter(g=>g.competition_id===x.id).sort((a,b)=>a.group_order-b.group_order).map((g,i)=>'<section class="group-panel"><div class="group-panel-head"><div class="group-panel-name"><span class="group-symbol">'+(i===0?'A':'B')+'</span>'+esc(g.name)+'</div><span class="group-count">'+entries.filter(e=>e.competition_id===x.id&&e.group_id===g.id).length+' / 8 فرق</span></div>'+makeTable(x,g)+'</section>').join('')+'<div class="league-qualify"><span class="league-trophy">🏆</span><div><b>طريق النهائي</b><br>متصدر المجموعة الأولى يواجه متصدر المجموعة الثانية في المباراة النهائية لتحديد بطل الدوري.</div></div></section>').join('')+'</div>':empty('لا توجد بطولة منشورة حالياً.');
  }
  content.innerHTML='<section class="section"><h2>'+labels[page]+'</h2><div class="data-list">'+(error?empty('تعذر تحميل البيانات. يرجى مراجعة إعدادات قاعدة البيانات.'):html)+'</div></section>';
+ if(page==='matches'){
+  const filters=content.querySelectorAll('[data-match-filter]');
+  const cards=content.querySelectorAll('[data-match-status]');
+  filters.forEach(button=>button.addEventListener('click',()=>{
+   filters.forEach(item=>item.classList.toggle('active',item===button));
+   const chosen=button.dataset.matchFilter;
+   cards.forEach(card=>{card.hidden=chosen!=='all'&&card.dataset.matchStatus!==chosen});
+  }));
+ }
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.page==='home'){location.reload();return}showPage(b.dataset.page)});
 (async()=>{try{const {error}=await db.from('teams').select('id').limit(1);if(error)throw error;connection.textContent='متصل بقاعدة بيانات اللجنة';connection.className='status ok';await loadHomeNews()}catch(e){connection.textContent='تعذر الاتصال بقاعدة البيانات — تحقق من إعدادات API';connection.className='status bad';document.getElementById('home-news').textContent='لا يمكن تحميل الأخبار حالياً.'}})();
