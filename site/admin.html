@@ -281,9 +281,32 @@ async function initLineupEditor(card,match,roster){
 
 async function loadGoalEvents(card,matchId){
  const box=card.querySelector('[data-goal-events]');
- const {data,error}=await db.from('match_goals').select('id,minute,team:teams(name),scorer:players!match_goals_scorer_player_id_fkey(full_name),assist:players!match_goals_assist_player_id_fkey(full_name)').eq('match_id',matchId).order('minute',{ascending:true});
- if(error){box.innerHTML='<div class="msg bad">فعّل جدول تسجيل الأهداف بتشغيل ملف supabase/match-goals-migration.sql.</div>';return}
- box.innerHTML=(data||[]).length?data.map(g=>'<div class="goal-event-row"><span>'+safe(g.minute?g.minute+'′':'—')+' · '+safe(g.scorer?.full_name||'لاعب')+' <small>('+safe(g.team?.name||'فريق')+')</small>'+(g.assist?.full_name?' <em>صناعة: '+safe(g.assist.full_name)+'</em>':'')+'</span><button type="button" class="goal-remove" data-delete-goal="'+g.id+'">حذف</button></div>').join(''):'<div class="muted">لم تُسجّل أحداث لهذه المباراة بعد.</div>';
+ const [{data,error},{data:players, error:playersError}]=await Promise.all([
+  db.from('match_goals').select('id,team_id,scorer_player_id,assist_player_id,minute,team:teams(name),scorer:players!match_goals_scorer_player_id_fkey(full_name),assist:players!match_goals_assist_player_id_fkey(full_name)').eq('match_id',matchId).order('minute',{ascending:true}),
+  db.from('players').select('id,full_name,team_id').eq('is_active',true).order('full_name')
+ ]);
+ if(error){box.innerHTML='<div class="msg bad">تعذر تحميل أحداث الأهداف: '+safe(error.message)+'</div>';return}
+ if(playersError){box.innerHTML='<div class="msg bad">تعذر تحميل قائمة اللاعبين: '+safe(playersError.message)+'</div>';return}
+ const roster=players||[];
+ box.innerHTML=(data||[]).length?data.map(g=>{
+  const teamPlayers=roster.filter(p=>p.team_id===g.team_id);
+  const playerOptions=(selected,placeholder)=>'<option value="">'+placeholder+'</option>'+teamPlayers.map(p=>'<option value="'+p.id+'" '+(p.id===selected?'selected':'')+'>'+safe(p.full_name)+'</option>').join('');
+  return '<div class="goal-event-row" style="display:block;margin:8px 0;padding:10px;border:1px solid #e5e9f0;border-radius:9px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>'+safe(g.minute?g.minute+'′':'—')+' · '+safe(g.scorer?.full_name||'لاعب')+' <small>('+safe(g.team?.name||'فريق')+')</small>'+(g.assist?.full_name?' <em>صناعة: '+safe(g.assist.full_name)+'</em>':'')+'</span><span><button type="button" class="btn light" data-edit-goal="'+g.id+'">تعديل</button> <button type="button" class="goal-remove" data-delete-goal="'+g.id+'">حذف</button></span></div><div data-goal-edit hidden style="margin-top:10px;display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><label>مسجل الهدف<select data-edit-scorer>'+playerOptions(g.scorer_player_id,'اختر المسجل')+'</select></label><label>صانع الهدف<select data-edit-assist>'+playerOptions(g.assist_player_id,'بدون صانع هدف')+'</select></label><label>دقيقة الهدف<input type="number" min="1" max="130" data-edit-minute value="'+(g.minute??'')+'" placeholder="الدقيقة"></label><button type="button" class="btn gold" data-save-goal="'+g.id+'">حفظ التعديل</button></div></div>';
+ }).join(''):'<div class="muted">لم تُسجّل أحداث لهذه المباراة بعد.</div>';
+ box.querySelectorAll('[data-edit-goal]').forEach(btn=>btn.addEventListener('click',()=>{
+  const editor=btn.closest('.goal-event-row').querySelector('[data-goal-edit]');
+  editor.hidden=false;editor.style.display='grid';btn.textContent='إغلاق التعديل';
+  btn.onclick=()=>{editor.hidden=true;editor.style.display='none';btn.textContent='تعديل'};
+ }));
+ box.querySelectorAll('[data-save-goal]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const row=btn.closest('.goal-event-row'),scorerId=row.querySelector('[data-edit-scorer]').value,assistId=row.querySelector('[data-edit-assist]').value,minuteValue=row.querySelector('[data-edit-minute]').value;
+  if(!scorerId){msg('adminMsg','اختر مسجل الهدف.','bad');return}
+  if(minuteValue!==''&&(!Number.isInteger(Number(minuteValue))||Number(minuteValue)<1||Number(minuteValue)>130)){msg('adminMsg','الدقيقة يجب أن تكون بين 1 و130.','bad');return}
+  btn.disabled=true;btn.textContent='جارٍ الحفظ...';
+  const {error:ue}=await db.from('match_goals').update({scorer_player_id:scorerId,assist_player_id:assistId||null,minute:minuteValue===''?null:Number(minuteValue)}).eq('id',btn.dataset.saveGoal);
+  if(ue){btn.disabled=false;btn.textContent='حفظ التعديل';msg('adminMsg','تعذر تعديل الحدث: '+ue.message,'bad');return}
+  msg('adminMsg','تم تعديل حدث الهدف.','ok');await loadGoalEvents(card,matchId);
+ }));
  box.querySelectorAll('[data-delete-goal]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('حذف تسجيل هذا الهدف والصناعة المرتبطة به؟'))return;const {error:de}=await db.from('match_goals').delete().eq('id',btn.dataset.deleteGoal);if(de){msg('adminMsg','تعذر حذف الحدث: '+de.message,'bad');return}msg('adminMsg','تم حذف حدث الهدف.','ok');await loadGoalEvents(card,matchId)}));
 }
 async function loadMatchTeams(){
