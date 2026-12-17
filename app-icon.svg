@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#101d35"/>
+<rect x="24" y="24" width="464" height="464" rx="94" fill="none" stroke="#d6ad55" stroke-width="12"/>
+<path d="M256 86 365 126v104c0 91-49 151-109 190-60-39-109-99-109-190V126z" fill="#182b4b" stroke="#d6ad55" stroke-width="12"/>
+<text x="256" y="284" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="158" font-weight="700" fill="#d6ad55">ز</text>
+<path d="M166 352h180" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+</svg>
