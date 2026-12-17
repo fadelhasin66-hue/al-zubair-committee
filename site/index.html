@@ -346,6 +346,44 @@ header.official-header{padding:18px 0 17px;background:radial-gradient(circle at 
  .match-pro-bottom{font-size:10px}
 }
 
+
+/* Premium teams and player directory */
+.teams-hub{display:grid;gap:18px;min-width:0}
+.teams-hero{position:relative;overflow:hidden;padding:27px;border-radius:22px;background:radial-gradient(circle at 8% 8%,#36547e 0,transparent 34%),linear-gradient(125deg,#0b172b,#1c3558 72%,#263f61);color:#fff;box-shadow:0 18px 40px #101d3528}
+.teams-hero:after{content:"";position:absolute;left:-55px;bottom:-115px;width:230px;height:230px;border:1px solid #d6ad5540;border-radius:50%;box-shadow:0 0 0 24px #d6ad5510,0 0 0 48px #d6ad5508;pointer-events:none}
+.teams-kicker{display:inline-flex;padding:7px 11px;border:1px solid #d6ad5570;border-radius:30px;color:#f2d99f;background:#d6ad5514;font-size:11px;font-weight:800}
+.teams-hero h3{margin:13px 0 5px;color:#fff;font-size:26px}
+.teams-hero p{max-width:650px;margin:0;color:#d4dfef;font-size:13px;line-height:1.9}
+.teams-metrics{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:21px;max-width:620px}
+.teams-metrics div{padding:12px 14px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff10}
+.teams-metrics b{display:block;color:#f2d99f;font-size:22px;margin-bottom:3px}
+.teams-metrics span{color:#d8e1ef;font-size:11px}
+.teams-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.team-profile-card{min-width:0;overflow:hidden;border:1px solid #e5eaf1;border-radius:19px;background:linear-gradient(155deg,#fff,#f9fbfe);box-shadow:0 10px 27px #13223a0b}
+.team-profile-top{display:flex;align-items:center;gap:12px;padding:17px;border-bottom:1px solid #edf0f5;background:linear-gradient(110deg,#fff,#f5f8fc)}
+.team-profile-mark{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border:1px solid #d6ad5570;border-radius:17px;background:linear-gradient(145deg,#101d35,#29466d);color:#f0d38f;font-size:17px;font-weight:900;box-shadow:0 7px 16px #13264220}
+.team-profile-title{min-width:0;flex:1}
+.team-profile-title>span{color:#a17b32;font-size:9px;font-weight:900;letter-spacing:.5px}
+.team-profile-title h3{margin:3px 0;color:#152844;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.team-profile-title small{color:#8390a2;font-size:10px}
+.team-player-count{display:grid;justify-items:center;gap:2px;flex:0 0 48px;padding:8px 5px;border:1px solid #eee4ce;border-radius:12px;background:#fbf6e9}
+.team-player-count b{color:#76591f;font-size:19px}
+.team-player-count small{color:#8b7446;font-size:9px}
+.team-squad-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 16px 9px}
+.team-squad-heading strong{color:#1b2d49;font-size:12px}
+.team-squad-heading span{color:#8a96a7;font-size:10px}
+.team-squad-list{display:grid;gap:7px;padding:0 13px 14px}
+.squad-player{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 10px;border:1px solid #edf0f5;border-radius:11px;background:#fff}
+.squad-number{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:#eff3f8;color:#203653;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.squad-player-info{display:grid;gap:3px;min-width:0}
+.squad-player-info b{color:#293a54;font-size:11px;overflow-wrap:anywhere}
+.squad-player-info small{color:#8995a6;font-size:9px}
+.squad-empty{padding:13px;border:1px dashed #d8e0ea;border-radius:11px;color:#8793a4;background:#fafbfd;text-align:center;font-size:11px}
+.teams-empty{grid-column:1/-1;display:grid;justify-items:center;gap:7px;padding:38px 18px;border:1px dashed #d6deea;border-radius:18px;background:#f8fafd;text-align:center;color:#718096}
+.teams-empty span{font-size:30px}.teams-empty b{color:#263a57;font-size:14px}.teams-empty small{font-size:11px}
+@media(max-width:720px){.teams-grid{grid-template-columns:1fr}.teams-hero{padding:21px}.teams-hero h3{font-size:22px}.teams-metrics{gap:7px}.teams-metrics div{padding:10px 9px}.teams-metrics b{font-size:19px}.teams-metrics span{font-size:10px}}
+@media(max-width:420px){.team-profile-top{gap:9px;padding:14px}.team-profile-mark{width:47px;height:47px;flex-basis:47px;border-radius:14px}.team-profile-title h3{font-size:14px}.team-player-count{flex-basis:43px}.team-squad-heading{padding-inline:13px}}
+
 </style></head>
 <body>
 <header class="official-header"><div class="wrap official-header-inner"><div class="brand"><div class="mark logo-placeholder" aria-label="موضع شعار اللجنة الأصلي مؤقتاً">ز</div><div class="brand-copy"><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p><small>AL-ZUBAIR FIRST YOUTH COMMITTEE</small></div></div>
@@ -397,13 +435,15 @@ async function showPage(page){
    db.from('teams').select('id,name,short_name').eq('is_active',true).order('name'),
    db.from('players').select('full_name,position,shirt_number,team_id').eq('is_active',true).order('full_name')
   ]);
-  data=teamsResult.data;error=teamsResult.error||playersResult.error;
+  data=teamsResult.data||[];error=teamsResult.error||playersResult.error;
   const players=playersResult.data||[];
-  html=data?.length?data.map(x=>{
+  const totalPlayers=players.length;
+  const teamCards=data.map((x,i)=>{
    const squad=players.filter(p=>p.team_id===x.id);
-   return '<article class="data-item"><strong>'+esc(x.name)+'</strong>'+(x.short_name?'<div class="data-meta">'+esc(x.short_name)+'</div>':'')+
-   (squad.length?'<div class="data-meta" style="margin-top:10px"><strong>اللاعبون ('+squad.length+')</strong></div>'+squad.map(p=>'<div class="data-meta">• '+esc(p.full_name)+(p.position?' — '+esc(p.position):'')+(p.shirt_number?' — رقم '+esc(p.shirt_number):'')+'</div>').join(''):'<div class="data-meta">لا يوجد لاعبون مسجلون لهذا الفريق حالياً.</div>')+'</article>';
-  }).join(''):empty('لا توجد فرق مسجلة حالياً.');
+   const playerCards=squad.length?squad.map(p=>'<div class="squad-player"><span class="squad-number">'+(p.shirt_number!==null&&p.shirt_number!==undefined?'#'+esc(p.shirt_number):'—')+'</span><span class="squad-player-info"><b>'+esc(p.full_name)+'</b><small>'+esc(p.position||'المركز غير محدد')+'</small></span></div>').join(''):'<div class="squad-empty">لا يوجد لاعبون مسجلون لهذا الفريق حالياً.</div>';
+   return '<article class="team-profile-card"><div class="team-profile-top"><div class="team-profile-mark">'+esc((x.short_name||x.name||'ف').trim().slice(0,2))+'</div><div class="team-profile-title"><span>الفريق '+String(i+1).padStart(2,'0')+'</span><h3>'+esc(x.name)+'</h3><small>'+(x.short_name?esc(x.short_name):'فريق مشارك في منافسات اللجنة')+'</small></div><div class="team-player-count"><b>'+squad.length+'</b><small>لاعب</small></div></div><div class="team-squad-heading"><strong>قائمة اللاعبين</strong><span>'+squad.length+' لاعب مسجل</span></div><div class="team-squad-list">'+playerCards+'</div></article>';
+  }).join('');
+  html='<div class="teams-hub"><section class="teams-hero"><span class="teams-kicker">✦ دليل الفرق الرسمي</span><h3>الفرق واللاعبون</h3><p>تعرف على الفرق المشاركة وقوائم لاعبيها المسجلين في قاعدة بيانات اللجنة.</p><div class="teams-metrics"><div><b>'+data.length+'</b><span>فرق مشاركة</span></div><div><b>'+totalPlayers+'</b><span>لاعب مسجل</span></div><div><b>'+data.filter(t=>players.some(p=>p.team_id===t.id)).length+'</b><span>فرق لديها لاعبون</span></div></div></section><div class="teams-grid">'+(teamCards||'<div class="teams-empty"><span>🛡️</span><b>لا توجد فرق مسجلة حالياً</b><small>ستظهر الفرق هنا بعد إضافتها من لوحة إدارة اللجنة.</small></div>')+'</div></div>';
  }else if(page==='matches'){
   ({data,error}=await db.from('matches').select('kickoff_at,venue,round_number,home_score,away_score,status,home_team:teams!matches_home_team_id_fkey(name),away_team:teams!matches_away_team_id_fkey(name),competition:competitions(name,status)').in('status',['scheduled','live','completed']).order('kickoff_at',{ascending:true}).limit(100));
   const matches=data||[];
