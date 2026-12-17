@@ -434,6 +434,71 @@ body{font-family:'Alexandria','Noto Sans Arabic','Segoe UI',Tahoma,sans-serif}
 .group-foot strong{color:#193653;font-weight:800}
 @media(max-width:520px){.group-panel-head{padding:13px}.group-panel-name{font-size:13px}.group-symbol{width:35px;height:35px}.group-panel .standings-table th{padding:12px 8px}.group-panel .standings-table td{padding:12px 8px}.standing-team-name{font-size:11px}.group-foot{padding:11px 12px}}
 
+
+/* Modern football standings redesign */
+.group-panel{
+  --group-accent:#159b83;
+  --group-soft:#e8f7f3;
+  position:relative;margin-top:22px;border:1px solid #e3eaf2;border-radius:22px;
+  overflow:hidden;background:#fff;box-shadow:0 14px 36px #14274412;
+  transition:transform .22s ease,box-shadow .22s ease
+}
+.group-panel:nth-of-type(2n){--group-accent:#7866d8;--group-soft:#f0edff}
+.group-panel:hover{transform:translateY(-2px);box-shadow:0 20px 42px #14274418}
+.group-panel-head{
+  position:relative;min-height:92px;padding:20px 22px;
+  background:linear-gradient(115deg,var(--group-soft),#fff 72%);
+  border:0;display:flex;align-items:center;justify-content:space-between;gap:14px
+}
+.group-panel-head:after{content:"";position:absolute;right:0;top:0;bottom:0;width:5px;background:var(--group-accent)}
+.group-panel-name{gap:13px;color:#152944;font-size:17px;font-weight:900}
+.group-symbol{
+  width:46px;height:46px;border-radius:15px;background:var(--group-accent);color:#fff;
+  font-size:16px;font-weight:900;box-shadow:0 7px 16px color-mix(in srgb,var(--group-accent) 25%,transparent)
+}
+.group-count{background:#fff;border:1px solid #e5eaf1;color:#65738a;padding:8px 12px;font-size:11px;font-weight:800}
+.group-panel .standings-wrap{border:0;border-radius:0;background:#fff}
+.group-panel .standings-scroll{padding:0 14px 8px}
+.group-panel .standings-table{min-width:690px;border-collapse:separate;border-spacing:0 7px}
+.group-panel .standings-table thead th{
+  position:sticky;top:0;background:#f5f7fb;color:#718096;border:0;
+  padding:12px 10px;font-size:10px;font-weight:900
+}
+.group-panel .standings-table thead th:first-child{right:14px;background:#f5f7fb;border-radius:0 10px 10px 0}
+.group-panel .standings-table tbody tr{background:#fff;box-shadow:0 2px 9px #172b4909}
+.group-panel .standings-table tbody td{
+  background:#fff;border-top:1px solid #edf1f6;border-bottom:1px solid #edf1f6;
+  padding:13px 10px;color:#526078;font-size:12px;font-weight:650
+}
+.group-panel .standings-table tbody td:first-child{
+  right:14px;border-right:1px solid #edf1f6;border-radius:0 12px 12px 0;
+  min-width:190px;background:#fff
+}
+.group-panel .standings-table tbody td:last-child{border-left:1px solid #edf1f6;border-radius:12px 0 0 12px}
+.group-panel .standings-table tr.leader td{background:var(--group-soft);color:#20334d}
+.group-panel .standings-table tr.leader td:first-child{border-right:3px solid var(--group-accent);background:var(--group-soft)}
+.group-panel .standings-table tr.leader td:last-child{color:var(--group-accent)!important}
+.group-panel .standing-rank{width:29px;height:29px;border-radius:10px;background:#f0f3f8;color:#6d7b90}
+.group-panel .leader .standing-rank{background:var(--group-accent);color:#fff}
+.group-panel .standing-team-mark{width:34px;height:34px;border-radius:11px;background:#edf2f8;color:#314764;font-size:13px}
+.group-panel .leader .standing-team-mark{background:#fff;color:var(--group-accent);border:1px solid color-mix(in srgb,var(--group-accent) 22%,white)}
+.group-panel .standing-team-name{font-size:12px;color:#20334d}
+.group-panel .standing-pts{font-size:15px;color:#172b49!important}
+.group-panel .group-foot{padding:14px 20px;background:#fafbfd;border:0;border-top:1px solid #edf1f6}
+.group-panel .group-foot strong{color:#243a59;font-size:12px}
+.league-qualify{border-radius:17px;box-shadow:0 6px 18px #b58b3010}
+@media(max-width:520px){
+ .group-panel{border-radius:18px;margin-top:16px}
+ .group-panel-head{min-height:78px;padding:15px 17px}
+ .group-panel-name{font-size:15px;gap:10px}
+ .group-symbol{width:40px;height:40px;border-radius:13px}
+ .group-panel .standings-scroll{padding-inline:9px}
+ .group-panel .standings-table{min-width:650px;border-spacing:0 6px}
+ .group-panel .standings-table thead th:first-child,.group-panel .standings-table tbody td:first-child{right:9px}
+ .group-panel .standings-table tbody td{padding:12px 8px}
+ .group-panel .group-foot{padding:12px 14px}
+}
+
 </style></head>
 <body>
 <header class="official-header"><div class="wrap official-header-inner"><div class="brand"><div class="mark logo-placeholder" aria-label="موضع شعار اللجنة الأصلي مؤقتاً">ز</div><div class="brand-copy"><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p><small>AL-ZUBAIR FIRST YOUTH COMMITTEE</small></div></div>
