@@ -317,6 +317,35 @@ header.official-header{padding:18px 0 17px;background:radial-gradient(circle at 
  #content .standing-team-name{font-size:8px}
 }
 
+
+
+/* Match centre finishing polish */
+.matches-hub{min-width:0}
+.matches-toolbar{position:relative}
+.matches-toolbar:before{content:"";position:absolute;right:0;top:18px;bottom:18px;width:3px;border-radius:4px;background:var(--gold)}
+.match-filter{font-weight:700;white-space:nowrap}
+.match-filter:focus-visible{outline:3px solid #d6ad5580;outline-offset:2px}
+.match-card-pro{border-color:#e7ecf3;position:relative}
+.match-card-pro:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#d6ad55,#f0dfb4);opacity:.9}
+.match-card-pro .match-league{max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match-card-pro .match-round{display:inline-flex;align-items:center;padding:5px 9px;border-radius:7px;background:#f2f5f9;color:#64748b}
+.match-score-pro .team-mark{display:grid;place-items:center;border:1px solid #d6ad5555;background:linear-gradient(145deg,#101d35,#29466d);font-size:19px;font-weight:900;color:#f0d38f}
+.match-score-pro .team-name{font-weight:800;color:#20314d;overflow-wrap:anywhere}
+.score-center .score-number{display:inline-flex;min-width:88px;justify-content:center;padding:7px 10px;border-radius:12px;background:#f0f3f8;color:#152844;font-weight:900}
+.match-card-pro[data-match-status="completed"] .score-number{background:#edf7f0;color:#236b43}
+.match-card-pro[data-match-status="live"] .score-number{background:#fff0ee;color:#bd493e}
+.match-pro-bottom span{display:inline-flex;align-items:center;gap:5px}
+@media(min-width:900px){.matches-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:420px){
+ .matches-toolbar{padding:14px 12px}
+ .matches-toolbar:before{top:15px;bottom:15px}
+ .match-filters{gap:5px}
+ .match-filter{font-size:10px;padding:9px 3px}
+ .match-card-pro{padding:15px 13px}
+ .match-card-pro .match-league{max-width:62%;font-size:10px}
+ .match-pro-bottom{font-size:10px}
+}
+
 </style></head>
 <body>
 <header class="official-header"><div class="wrap official-header-inner"><div class="brand"><div class="mark logo-placeholder" aria-label="موضع شعار اللجنة الأصلي مؤقتاً">ز</div><div class="brand-copy"><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p><small>AL-ZUBAIR FIRST YOUTH COMMITTEE</small></div></div>
