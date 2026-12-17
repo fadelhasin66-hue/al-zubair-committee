@@ -295,8 +295,8 @@ async function loadGoalEvents(card,matchId){
  }).join(''):'<div class="muted">لم تُسجّل أحداث لهذه المباراة بعد.</div>';
  box.querySelectorAll('[data-edit-goal]').forEach(btn=>btn.addEventListener('click',()=>{
   const editor=btn.closest('.goal-event-row').querySelector('[data-goal-edit]');
-  editor.hidden=false;editor.style.display='grid';btn.textContent='إغلاق التعديل';
-  btn.onclick=()=>{editor.hidden=true;editor.style.display='none';btn.textContent='تعديل'};
+  const open=editor.hidden;
+  editor.hidden=!open;editor.style.display=open?'grid':'none';btn.textContent=open?'إغلاق التعديل':'تعديل';
  }));
  box.querySelectorAll('[data-save-goal]').forEach(btn=>btn.addEventListener('click',async()=>{
   const row=btn.closest('.goal-event-row'),scorerId=row.querySelector('[data-edit-scorer]').value,assistId=row.querySelector('[data-edit-assist]').value,minuteValue=row.querySelector('[data-edit-minute]').value;
