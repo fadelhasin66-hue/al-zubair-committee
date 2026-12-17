@@ -122,6 +122,20 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px}
 @media(max-width:720px){.matches-grid{grid-template-columns:1fr}.matches-hero{grid-template-columns:minmax(0,1fr) 112px;padding:20px}.matches-hero h3{font-size:21px}.matches-live-summary{padding:13px 8px}.matches-live-summary strong{font-size:31px}.matches-toolbar{align-items:flex-start}.match-filters{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.match-filter{padding:9px 5px}.matches-metrics{max-width:none}}
 @media(max-width:420px){.matches-hero{grid-template-columns:1fr}.matches-live-summary{grid-template-columns:auto auto auto;justify-content:start;justify-items:start;align-items:center}.matches-live-summary strong{font-size:22px}.matches-live-summary small{font-size:10px}.match-score-pro .team-mark{width:43px;height:43px}.score-center{min-width:75px}.score-center .score-number{font-size:23px}}
 
+
+/* Responsive league overflow fix */
+#content,.section,.section>.data-list,.league-shell,.league-competition,.group-panel,.group-panel .standings-wrap,.group-panel .standings-scroll{min-width:0;max-width:100%;width:100%}
+.league-shell,.league-competition,.group-panel{box-sizing:border-box}
+.group-panel .standings-wrap{overflow:hidden}
+.group-panel .standings-scroll{display:block;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.group-panel .standings-table{width:100%;min-width:650px}
+@media(max-width:720px){
+ main#content{width:100%;padding-inline:12px}
+ .section{padding:16px}
+ .league-hero,.league-competition{min-width:0}
+ .group-panel{margin-inline:0}
+}
+
 </style></head>
 <body>
 <header><div class="wrap"><div class="brand"><div class="mark">ز</div><div><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p></div></div>
