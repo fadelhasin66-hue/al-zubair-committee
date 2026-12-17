@@ -78,7 +78,17 @@ async function loadTeams(){
 async function loadPlayers(){
  const {data,error}=await db.from('players').select('id,full_name,position,shirt_number,is_active,teams(name)').order('full_name');
  if(error){$('playersList').textContent='تعذر تحميل اللاعبين: '+error.message;return}
- $('playersList').innerHTML=data.length?'<h3>اللاعبون المسجلون</h3>'+data.map(p=>'<div class="item"><strong>'+safe(p.full_name)+'</strong> — '+safe(p.teams?.name||'بدون فريق')+(p.position?' — '+safe(p.position):'')+(p.shirt_number?' — رقم '+p.shirt_number:'')+'<div><button class="btn light" type="button" data-delete-player="'+p.id+'">حذف اللاعب</button></div></div>').join(''):'<p class="muted">لا يوجد لاعبون مسجلون بعد.</p>';
+ $('playersList').innerHTML=data.length?'<h3>اللاعبون المسجلون</h3>'+data.map(p=>'<div class="item"><strong>'+safe(p.full_name)+'</strong> — '+safe(p.teams?.name||'بدون فريق')+(p.position?' — '+safe(p.position):'')+(p.shirt_number?' — رقم '+p.shirt_number:'')+'<div><button class="btn light" type="button" data-edit-player="'+p.id+'">تعديل البيانات</button> <button class="btn light" type="button" data-delete-player="'+p.id+'">حذف اللاعب</button></div></div>').join(''):'<p class="muted">لا يوجد لاعبون مسجلون بعد.</p>';
+ $('playersList').querySelectorAll('[data-edit-player]').forEach(button=>button.addEventListener('click',async()=>{
+  const player=data.find(p=>p.id===button.dataset.editPlayer);if(!player)return;
+  const name=prompt('اسم اللاعب الكامل:',player.full_name);if(name===null)return;if(!name.trim()){alert('الاسم مطلوب.');return}
+  const position=prompt('مركز اللعب (مثال: وسط، مدافع، مهاجم):',player.position||'');if(position===null)return;
+  const number=prompt('رقم القميص (اتركه فارغاً إذا لا يوجد):',player.shirt_number??'');if(number===null)return;
+  if(number.trim()&&(!/^\\d+$/.test(number.trim())||Number(number)<1||Number(number)>99)){alert('رقم القميص يجب أن يكون بين 1 و99.');return}
+  const {error:updateError}=await db.from('players').update({full_name:name.trim(),position:position.trim()||null,shirt_number:number.trim()?Number(number):null}).eq('id',player.id);
+  if(updateError){msg('adminMsg','تعذر تعديل اللاعب: '+updateError.message,'bad');return}
+  msg('adminMsg','تم تعديل بيانات اللاعب.','ok');await loadPlayers();
+ }));
  $('playersList').querySelectorAll('[data-delete-player]').forEach(button=>button.addEventListener('click',async()=>{
   if(!confirm('حذف اللاعب نهائياً؟ سيتم حذف جميع أحداث الأهداف والصناعات المرتبطة به أيضاً، ولا يمكن التراجع عن ذلك.'))return;
   button.disabled=true;button.textContent='جارٍ الحذف...';
