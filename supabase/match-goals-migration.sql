@@ -23,3 +23,7 @@ drop policy if exists "Admins manage match goals" on public.match_goals;
 create policy "Admins manage match goals" on public.match_goals
 for all to authenticated using (public.is_committee_admin())
 with check (public.is_committee_admin());
+
+-- Grant table privileges; RLS policies above still control which rows can be read or changed.
+grant select on public.match_goals to anon, authenticated;
+grant insert, update, delete on public.match_goals to authenticated;
