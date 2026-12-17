@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d35"><title>مركز المباراة | لجنة شباب الزبير الأولى</title>
+<style>
+:root{--navy:#101d35;--navy2:#20395f;--gold:#d6ad55;--paper:#f3f5f9;--ink:#17243a;--muted:#718096}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{padding:18px max(5vw,18px);background:linear-gradient(130deg,var(--navy),var(--navy2));border-bottom:4px solid var(--gold);color:#fff}
+header a{color:#f2d99f;text-decoration:none;font-size:13px}.wrap{max-width:980px;margin:auto}
+main{max-width:980px;margin:24px auto;padding:0 16px}
+.hero{padding:25px;border-radius:22px;background:radial-gradient(circle at 10% 0,#36547e,transparent 38%),linear-gradient(130deg,#0b172b,#20395f);color:white;box-shadow:0 16px 36px #101d3525}
+.kicker{color:#f2d99f;font-size:12px;font-weight:bold}.comp{text-align:center;color:#d9e2ef;font-size:13px;margin-top:15px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:25px 0}
+.team{text-align:center;font-weight:bold;font-size:17px;line-height:1.6}.mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border-radius:17px;background:#ffffff16;border:1px solid #d6ad5570;color:var(--gold);font-size:22px}
+.numbers{font-size:34px;font-weight:900;white-space:nowrap}.state{text-align:center;color:#f2d99f;font-size:12px;margin-top:8px}
+.meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;color:#d7e0ed;font-size:12px;border-top:1px solid #ffffff25;padding-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.panel{background:white;border:1px solid #e6ebf2;border-radius:17px;padding:18px;box-shadow:0 7px 22px #13223a08}.panel h2{font-size:16px;color:var(--navy);margin:0 0 14px}.empty{padding:16px;border-radius:12px;background:#f7f9fc;color:var(--muted);font-size:12px;line-height:1.9}
+.event{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5;font-size:13px}.event:last-child{border:0}.minute{color:#8b6b2d;font-weight:bold;min-width:38px}
+.error{padding:20px;border-radius:14px;background:#fff0ee;color:#a83c32;text-align:center}
+@media(max-width:600px){.hero{padding:19px}.team{font-size:14px}.mark{width:48px;height:48px}.numbers{font-size:27px}.grid{grid-template-columns:1fr}.meta{line-height:1.8}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="/">← العودة إلى المباريات</a><div style="font-weight:bold;font-size:17px;margin-top:10px">لجنة شباب الزبير الأولى</div></div></header>
+<main id="app"><div class="panel">جارٍ تحميل تفاصيل المباراة...</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient('https://nrlsdmvandxszmtyhkgb.supabase.co','sb_publishable_5wFDREeN9Kzd4Y1-gyK2zw_0qZD6Tlm');
+const app=document.getElementById('app');
+const id=new URLSearchParams(location.search).get('id');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateLabel=v=>v?new Date(v).toLocaleString('ar-IQ',{dateStyle:'full',timeStyle:'short'}):'الموعد غير محدد';
+async function loadMatch(){
+ if(!id){app.innerHTML='<div class="error">رابط المباراة غير مكتمل.</div>';return}
+ const {data:m,error}=await db.from('matches').select('id,kickoff_at,venue,round_number,home_score,away_score,status,notes,group:competition_groups(name),home_team:teams!matches_home_team_id_fkey(name),away_team:teams!matches_away_team_id_fkey(name),competition:competitions(name,season:seasons(name))').eq('id',id).maybeSingle();
+ if(error||!m){app.innerHTML='<div class="error">تعذر تحميل المباراة. تأكد من الرابط أو حاول مرة أخرى.</div>';return}
+ const home=m.home_team?.name||'الفريق الأول',away=m.away_team?.name||'الفريق الثاني';
+ const status=m.status==='live'?'مباشرة':m.status==='completed'?'انتهت':'قادمة';
+ const score=m.status==='scheduled'?'VS':(m.home_score??'–')+' : '+(m.away_score??'–');
+ document.title=home+' × '+away+' | مركز المباراة';
+ app.innerHTML='<section class="hero"><div class="kicker">✦ مركز المباراة</div><div class="comp">'+esc(m.competition?.name||'مباراة رسمية')+' · '+esc(m.group?.name||'')+'</div><div class="score"><div class="team"><div class="mark">'+esc(home.slice(0,1))+'</div>'+esc(home)+'</div><div><div class="numbers">'+esc(score)+'</div><div class="state">'+status+'</div></div><div class="team"><div class="mark">'+esc(away.slice(0,1))+'</div>'+esc(away)+'</div></div><div class="meta"><span>◷ '+esc(dateLabel(m.kickoff_at))+'</span><span>⌖ '+esc(m.venue||'الملعب غير محدد')+'</span><span>'+esc(m.round_number?'الجولة '+m.round_number:'مواجهة رسمية')+'</span></div></section><div class="grid"><section class="panel"><h2>أحداث المباراة</h2><div class="empty">ستظهر الأهداف والبطاقات والتبديلات هنا عند تفعيل تسجيل أحداث المباراة من لوحة الإدارة.</div></section><section class="panel"><h2>التشكيلات</h2><div class="empty">ستظهر تشكيلة الفريقين وأسماء اللاعبين هنا عند إضافة التشكيلات للمباراة.</div></section><section class="panel"><h2>إحصائيات المباراة</h2><div class="empty">إحصائيات الاستحواذ والتسديدات والركنيات ستظهر هنا عند تسجيلها.</div></section><section class="panel"><h2>معلومات إضافية</h2><div class="empty">'+(m.notes?esc(m.notes):'لا توجد ملاحظات إضافية للمباراة.')+'</div></section></div>';
+}
+loadMatch();
+</script>
+</body>
+</html>
