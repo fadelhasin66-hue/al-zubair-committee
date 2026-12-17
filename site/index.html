@@ -136,15 +136,75 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px}
  .group-panel{margin-inline:0}
 }
 
+
+/* Contemporary official home experience */
+.home-page{padding-top:28px;padding-bottom:18px}
+.home-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr);align-items:center;gap:20px;min-height:365px;padding:42px 42px 68px;border-radius:28px;background:radial-gradient(circle at 78% 30%,#34527a 0,transparent 31%),linear-gradient(125deg,#091629 0%,#142b4b 58%,#203d62 100%);color:#fff;box-shadow:0 24px 55px #10213b25}
+.home-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.13;background-image:linear-gradient(#ffffff18 1px,transparent 1px),linear-gradient(90deg,#ffffff18 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent,#000)}
+.home-hero-content{position:relative;z-index:2}
+.home-eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid #e2c47b55;border-radius:30px;background:#ffffff0c;color:#f0d99f;font-size:11px;font-weight:800}
+.home-eyebrow i,.news-live i{width:7px;height:7px;border-radius:50%;background:#d9b45e;box-shadow:0 0 0 4px #d9b45e22}
+.home-hero h2{margin:20px 0 10px;color:#fff;font-size:clamp(29px,4vw,43px);line-height:1.35;letter-spacing:-.7px}
+.home-hero h2 em{font-style:normal;color:#e2c47b}
+.home-hero-content>p{max-width:510px;margin:0;color:#d2dceb;font-size:14px;line-height:2}
+.home-hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:25px}
+.home-hero-actions button{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(135deg,#e5c779,#c99d43);color:#14243d;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px #050d1c40}
+.home-hero-actions button b{margin-right:13px;font-size:17px}
+.home-hero-actions>span{color:#c4d0df;font-size:11px}
+.home-hero-visual{position:relative;min-height:220px;display:grid;place-items:center}
+.hero-orbit{position:absolute;border:1px solid #e0c17845;border-radius:50%;transform:rotate(-24deg)}
+.orbit-one{width:245px;height:155px}.orbit-two{width:190px;height:245px;transform:rotate(35deg);border-color:#ffffff25}
+.hero-ball{position:relative;z-index:1;display:grid;place-items:center;width:122px;height:122px;border-radius:36px;background:linear-gradient(145deg,#ffffff20,#ffffff08);border:1px solid #ffffff35;box-shadow:0 18px 45px #030b18aa,inset 0 1px #ffffff35;font-size:62px;transform:rotate(-9deg);backdrop-filter:blur(8px)}
+.hero-season{position:absolute;z-index:2;right:0;bottom:0;display:grid;gap:4px;min-width:180px;padding:13px 16px;border:1px solid #ffffff30;border-radius:15px;background:#10213be8;box-shadow:0 12px 28px #07122255}
+.hero-season small{color:#c3cfdf;font-size:10px}.hero-season strong{color:#f0d99f;font-size:22px}.hero-season span{color:#d6dfeb;font-size:10px}
+.home-hero-foot{position:absolute;right:42px;left:42px;bottom:20px;display:flex;justify-content:space-between;gap:12px;color:#aebed1;font-size:9px;letter-spacing:1px}
+.home-hero-foot b{color:#f0d99f}
+.home-section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:34px 2px 16px}
+.home-section-head span,.home-news-heading>div>span{color:#9b7732;font-size:11px;font-weight:800}
+.home-section-head h2,.home-news-heading h2{margin:5px 0 0;color:#142744;font-size:21px}
+.home-section-head>p{margin:0;color:#748197;font-size:12px}
+.home-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.home-feature{position:relative;overflow:hidden;min-width:0;padding:19px;border:1px solid #e7ecf3;border-radius:19px;background:linear-gradient(155deg,#fff,#f8fafd);box-shadow:0 9px 24px #10213b08;transition:transform .2s,box-shadow .2s}
+.home-feature:hover{transform:translateY(-4px);box-shadow:0 16px 30px #10213b12}
+.feature-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#f4ecd9;font-size:20px}
+.home-feature>span{display:block;margin-top:17px;color:#9a783a;font-size:10px;font-weight:800}
+.home-feature h3{margin:6px 0;color:#152946;font-size:15px}
+.home-feature p{margin:0;color:#758197;font-size:11px;line-height:1.8}
+.home-feature>b{position:absolute;left:17px;top:17px;color:#e2e7ee;font-size:12px}
+.home-news-panel{margin-top:18px;padding:22px;border:1px solid #e7ecf3;border-radius:21px;background:#fff;box-shadow:0 9px 25px #10213b08}
+.home-news-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.news-live{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:30px;background:#f5f7fa;color:#66758a;font-size:10px}
+.news-live i{background:#3b9b68;box-shadow:0 0 0 4px #3b9b6818}
+.home-news-panel .data-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-news-panel .data-item{padding:15px;border-radius:14px;box-shadow:none;background:#fafbfd}
+.home-news-panel .empty{border:1px dashed #d6deea}
+@media(max-width:850px){.home-hero{padding:30px 26px 66px;grid-template-columns:minmax(0,1fr) 230px}.home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-news-panel .data-list{grid-template-columns:1fr}}
+@media(max-width:600px){.home-page{padding:16px 12px}.home-hero{grid-template-columns:1fr;gap:4px;min-height:0;padding:25px 21px 72px;border-radius:22px}.home-hero h2{font-size:30px;margin-top:16px}.home-hero-content>p{font-size:12px}.home-hero-visual{min-height:190px;margin-top:4px}.hero-ball{width:94px;height:94px;border-radius:29px;font-size:48px}.orbit-one{width:205px;height:130px}.orbit-two{width:160px;height:205px}.hero-season{right:4px;bottom:0;min-width:155px;padding:10px 12px}.home-hero-foot{right:20px;left:20px;bottom:17px;font-size:8px}.home-section-head{align-items:flex-start;flex-direction:column;margin-top:26px}.home-section-head h2,.home-news-heading h2{font-size:18px}.home-section-head>p{font-size:11px}.home-feature-grid{gap:9px}.home-feature{padding:15px;border-radius:16px}.home-feature h3{font-size:13px}.home-feature p{font-size:10px}.home-news-panel{padding:16px;border-radius:17px}.home-news-heading{align-items:flex-start;flex-direction:column}}
+
 </style></head>
 <body>
 <header><div class="wrap"><div class="brand"><div class="mark">ز</div><div><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p></div></div>
 <nav id="nav"><button class="active" data-page="home">الرئيسية</button><button data-page="league">الدوري</button><button data-page="teams">الفرق واللاعبون</button><button data-page="matches">المباريات والنتائج</button><button data-page="news">الأخبار والقرارات</button></nav>
 <div id="connection" class="status">جارٍ الاتصال بقاعدة البيانات...</div></div></header>
-<main class="wrap" id="content">
-<section class="hero"><div><span class="tag">المنصة الرسمية</span><h2>أهلاً بكم في منصة لجنة شباب الزبير الأولى</h2><p>منصة لمتابعة البطولات والفرق واللاعبين والمباريات والنتائج والأخبار الرسمية، مع تحديث المعلومات من إدارة اللجنة.</p></div><div class="hero-box"><strong>موسم الدوري</strong><p>نظام البطولة: مجموعتان، في كل مجموعة 8 فرق، ويتأهل متصدر كل مجموعة إلى المباراة النهائية لتحديد البطل.</p></div></section>
-<div class="grid"><article class="card"><small>البطولات</small><h3>إدارة المنافسات</h3><small>عرض البطولات والمواسم</small></article><article class="card"><small>الفرق</small><h3>ملفات الفرق</h3><small>القوائم والأجهزة الفنية</small></article><article class="card"><small>المباريات</small><h3>الجدول والنتائج</h3><small>المواعيد والنتائج الرسمية</small></article><article class="card"><small>الأخبار</small><h3>آخر التحديثات</h3><small>الأخبار والقرارات</small></article></div>
-<section class="section"><h2>آخر التحديثات</h2><div id="home-news" class="empty">جارٍ تحميل الأخبار المنشورة...</div></section>
+<main class="wrap home-page" id="content">
+<section class="home-hero">
+ <div class="home-hero-content">
+  <span class="home-eyebrow"><i></i> المنصة الرياضية الرسمية</span>
+  <h2>هنا تبدأ <em>روح المنافسة</em></h2>
+  <p>منصة لجنة شباب الزبير الأولى — وجهتك لمتابعة البطولات والفرق والمباريات والنتائج وآخر الأخبار الرسمية.</p>
+  <div class="home-hero-actions"><button type="button" onclick="document.querySelector('nav button[data-page=league]').click()">استكشف الدوري <b>←</b></button><span>الرياضة حب، طاعة، احترام</span></div>
+ </div>
+ <div class="home-hero-visual" aria-label="هوية رياضية"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-ball">⚽</div><div class="hero-season"><small>نظام البطولة</small><strong>16 فريقاً</strong><span>مجموعتان • نهائي الحسم</span></div></div>
+ <div class="home-hero-foot"><span>AL-ZUBAIR FIRST YOUTH COMMITTEE</span><span>الموسم الرياضي <b>2026</b></span></div>
+</section>
+<section class="home-section-head"><div><span>اكتشف المنصة</span><h2>كل تفاصيل المنافسة، في مكان واحد</h2></div><p>تابع كل ما يخص نشاط اللجنة بسهولة ووضوح.</p></section>
+<div class="home-feature-grid">
+ <article class="home-feature"><div class="feature-icon">🏆</div><span>المنافسات</span><h3>الدوري والترتيب</h3><p>تابع المجموعتين وترتيب الفرق والطريق إلى النهائي.</p><b>01</b></article>
+ <article class="home-feature"><div class="feature-icon">⚽</div><span>الميدان</span><h3>المباريات والنتائج</h3><p>مواعيد المواجهات والنتائج المعتمدة في مكان واحد.</p><b>02</b></article>
+ <article class="home-feature"><div class="feature-icon">🛡️</div><span>المشاركون</span><h3>الفرق واللاعبون</h3><p>تعرف على الفرق وقوائم اللاعبين المشاركين.</p><b>03</b></article>
+ <article class="home-feature"><div class="feature-icon">📣</div><span>المستجدات</span><h3>الأخبار والقرارات</h3><p>آخر أخبار اللجنة وإعلاناتها الرسمية.</p><b>04</b></article>
+</div>
+<section class="home-news-panel"><div class="home-news-heading"><div><span>من اللجنة إليكم</span><h2>آخر الأخبار والتحديثات</h2></div><div class="news-live"><i></i> تحديثات رسمية</div></div><div id="home-news" class="empty">جارٍ تحميل الأخبار المنشورة...</div></section>
 </main><footer>لجنة شباب الزبير الأولى © <span id="year"></span> — الرياضة حب، طاعة، احترام</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
