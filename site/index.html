@@ -715,40 +715,52 @@ body{background:radial-gradient(ellipse at 50% -12%,#e6edf6 0,transparent 44%),#
 .league-competition>.group-panel:nth-of-type(1) .standing-qualify{color:#80551b !important}
 
 
-/* TEAM NAME MOBILE READABILITY FIX */
+/* FIT COMPLETE LEAGUE TABLE ON MOBILE — NO HORIZONTAL SCROLL */
 @media(max-width:600px){
- #content .group-panel .standings-scroll{
-  display:block!important;overflow-x:auto!important;overflow-y:hidden!important;
-  -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain;
- }
+ #content .group-panel .standings-wrap{width:100%!important;max-width:100%!important;overflow:hidden!important}
+ #content .group-panel .standings-scroll{width:100%!important;max-width:100%!important;overflow-x:hidden!important;overflow-y:visible!important}
  #content .group-panel .standings-table{
-  width:720px!important;min-width:720px!important;max-width:none!important;
-  table-layout:auto!important;border-collapse:separate!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  table-layout:fixed!important;border-collapse:collapse!important;white-space:normal!important;
+ }
+ #content .group-panel .standings-table th,
+ #content .group-panel .standings-table td{
+  width:7.65%!important;min-width:0!important;max-width:none!important;
+  padding:7px 1px!important;font-size:9px!important;line-height:1.25!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;
  }
  #content .group-panel .standings-table th:first-child,
  #content .group-panel .standings-table td:first-child{
-  width:205px!important;min-width:205px!important;padding-right:10px!important;
+  width:31.15%!important;min-width:0!important;max-width:none!important;
+  position:static!important;padding:7px 3px!important;text-align:right!important;
  }
  #content .group-panel .standing-team{
-  display:flex!important;align-items:center!important;gap:8px!important;
-  min-width:0!important;white-space:nowrap!important;
+  display:flex!important;align-items:center!important;gap:3px!important;
+  min-width:0!important;max-width:100%!important;white-space:normal!important;
  }
  #content .group-panel .standing-rank{
-  width:23px!important;height:23px!important;flex:0 0 23px!important;font-size:10px!important;
+  width:17px!important;height:17px!important;flex:0 0 17px!important;
+  border-radius:5px!important;font-size:8px!important;
  }
+ #content .group-panel .standing-team-mark{display:none!important}
  #content .group-panel .standing-team-name{
-  display:inline-flex!important;align-items:center!important;min-width:0!important;
-  white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;
-  font-size:12px!important;line-height:1.4!important;
+  display:block!important;flex:1 1 auto!important;min-width:0!important;
+  font-size:9px!important;line-height:1.3!important;font-weight:750!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
  }
  #content .group-panel .standing-team-identity{
-  display:inline-flex!important;align-items:center!important;gap:7px!important;
-  min-width:0!important;white-space:nowrap!important;flex-wrap:nowrap!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  gap:4px!important;min-width:0!important;max-width:100%!important;
+  white-space:normal!important;flex-wrap:nowrap!important;
+ }
+ #content .group-panel .standing-team-identity>span{
+  min-width:0!important;overflow-wrap:anywhere!important;word-break:normal!important;
  }
  #content .group-panel .standing-team-logo{
-  width:34px!important;height:34px!important;flex:0 0 34px!important;
+  width:23px!important;height:23px!important;flex:0 0 23px!important;
+  border-radius:6px!important;padding:1px!important;
  }
- #content .group-panel .standing-qualify{white-space:nowrap!important;font-size:9px!important}
+ #content .group-panel .standing-qualify{display:none!important}
 }
 
 </style></head>
