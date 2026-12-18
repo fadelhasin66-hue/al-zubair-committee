@@ -7,11 +7,15 @@
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:debug": "cap sync android && cd android && ./gradlew assembleDebug",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "ios:add": "cap add ios",
+    "ios:sync": "cap sync ios",
+    "ios:open": "cap open ios"
   },
   "dependencies": {
     "@capacitor/android": "9.1.1",
-    "@capacitor/core": "9.1.1"
+    "@capacitor/core": "9.1.1",
+    "@capacitor/ios": "9.1.1"
   },
   "devDependencies": {
     "@capacitor/cli": "9.1.1",
