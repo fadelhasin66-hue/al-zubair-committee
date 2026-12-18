@@ -832,7 +832,16 @@ function startVisitorPresence(){
  try{
   let visitorId=sessionStorage.getItem('committeeVisitorSession');
   if(!visitorId){visitorId=crypto.randomUUID();sessionStorage.setItem('committeeVisitorSession',visitorId)}
-  const heartbeat=()=>db.from('site_visitors').upsert({visitor_id:visitorId,last_seen_at:new Date().toISOString()},{onConflict:'visitor_id'});
+  const heartbeat=async()=>{
+   try{
+    const response=await fetch(SUPABASE_URL+'/functions/v1/visitor-presence',{
+     method:'POST',
+     headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},
+     body:JSON.stringify({visitor_id:visitorId})
+    });
+    if(!response.ok)console.warn('Visitor presence update failed:',response.status);
+   }catch(error){console.warn('Visitor presence unavailable',error)}
+  };
   heartbeat();
   setInterval(heartbeat,45000);
  }catch(error){console.warn('Visitor counter unavailable',error)}
