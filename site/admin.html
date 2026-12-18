@@ -119,18 +119,22 @@ async function loadTeams(){
   const hint=header.querySelector('.team-roster-hint');
   if(hint)hint.textContent=opening?'اضغط لإخفاء لاعبي الفريق':'اضغط لعرض لاعبي الفريق';
  };
- $('teamsList').querySelectorAll('[data-team-card]').forEach(card=>{
-  const header=card.querySelector('[data-team-toggle]');
-  const toggle=()=>toggleTeam(header);
-  card.addEventListener('click',e=>{
-   if(e.target.closest('[data-edit-team]'))return;
-   toggle();
-  });
-  card.addEventListener('keydown',e=>{
-   if((e.key==='Enter'||e.key===' ') && (e.target===card||e.target===header||header.contains(e.target))){e.preventDefault();toggle()}
-  });
-  card.setAttribute('role','button');
-  card.setAttribute('tabindex','0');
+ $('teamsList').onclick=e=>{
+  if(e.target.closest('[data-edit-team]'))return;
+  const header=e.target.closest('[data-team-toggle]');
+  if(!header)return;
+  toggleTeam(header);
+ };
+ $('teamsList').onkeydown=e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const header=e.target.closest('[data-team-toggle]');
+  if(!header)return;
+  e.preventDefault();
+  toggleTeam(header);
+ };
+ $('teamsList').querySelectorAll('[data-team-toggle]').forEach(header=>{
+  header.setAttribute('role','button');
+  header.setAttribute('tabindex','0');
  });
  $('teamsList').querySelectorAll('[data-edit-team]').forEach(button=>button.addEventListener('click',async e=>{
   e.stopPropagation();
