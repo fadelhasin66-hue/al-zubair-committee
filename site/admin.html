@@ -32,6 +32,7 @@ textarea{min-height:100px;resize:vertical}.btn{border:0;border-radius:10px;backg
 @media(max-width:600px){.team-roster-head{align-items:flex-start}.team-roster-head>.btn{margin-top:0;padding:8px;font-size:11px}.team-player-row{align-items:flex-start}.team-player-actions{flex-direction:column}}
 
  .match-admin-tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr) auto;gap:9px;align-items:center;margin-top:14px;padding:12px;border:1px solid #e5eaf1;border-radius:12px;background:#f8fafd}.match-admin-tools input,.match-admin-tools select{min-width:0;padding:10px;font-size:13px}.match-admin-tools .muted{white-space:nowrap}@media(max-width:600px){.match-admin-tools{grid-template-columns:1fr 1fr}.match-admin-tools input{grid-column:1/-1}.match-admin-tools .muted{grid-column:1/-1}}
+.assignment-groups-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.assignment-group-summary{padding:12px;border:1px solid #e5eaf1;border-radius:10px;background:#f8fafd}.assignment-group-summary>strong{display:block}.assignment-group-summary>span{display:block;margin-top:5px;color:#8b6b2d;font-size:12px;font-weight:700}.assignment-capacity{height:6px;margin-top:8px;background:#e8edf3;border-radius:20px;overflow:hidden}.assignment-capacity i{display:block;height:100%;background:var(--gold);border-radius:20px}.assignment-team-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.assignment-team-row small{display:block;margin-top:4px}.assignment-move{display:flex;align-items:center;gap:7px}.assignment-move select{max-width:150px;min-width:110px;padding:8px}.assignment-move .btn{margin:0;white-space:nowrap}@media(max-width:520px){.assignment-groups-summary{grid-template-columns:1fr}.assignment-team-row{align-items:flex-start;flex-direction:column}.assignment-move{width:100%}.assignment-move select{flex:1;max-width:none}}
 </style></head>
 <body>
 <header><div class="wrap admin-brand"><img src="/assets/committee-logo.jpg" alt="الشعار الرسمي للجنة شباب الزبير الأولى"><div><h1>لوحة إدارة لجنة شباب الزبير الأولى</h1><p>دخول خاص بإدارة اللجنة — الرياضة حب، طاعة، احترام</p></div></div></header>
@@ -286,11 +287,31 @@ async function loadAssignments(){
  await renderAssignments();
 }
 async function renderAssignments(){
- const compId=$('assignCompetition').value;
- if(!compId){$('assignmentList').textContent='اختر البطولة لعرض توزيع الفرق.';return}
- const {data,error}=await db.from('competition_teams').select('group_id,team:teams(name),group:competition_groups(name)').eq('competition_id',compId);
- if(error){$('assignmentList').textContent='تعذر تحميل التوزيع: '+error.message;return}
- $('assignmentList').innerHTML=(data||[]).length?(data||[]).map(x=>'<div class="item"><strong>'+safe(x.team?.name||'فريق')+'</strong> — '+safe(x.group?.name||'بدون مجموعة')+'</div>').join(''):'لم يتم توزيع أي فريق على هذه البطولة بعد.';
+ const compId=$('assignCompetition').value,box=$('assignmentList');
+ if(!compId){box.textContent='اختر البطولة لعرض توزيع الفرق.';return}
+ const comp=competitionsCache.find(c=>c.id===compId),groups=(comp?.competition_groups||[]).sort((a,b)=>a.group_order-b.group_order);
+ const {data,error}=await db.from('competition_teams').select('team_id,group_id,team:teams(name),group:competition_groups(name)').eq('competition_id',compId);
+ if(error){box.textContent='تعذر تحميل التوزيع: '+error.message;return}
+ const rows=data||[],counts=new Map();
+ rows.forEach(x=>counts.set(x.group_id,(counts.get(x.group_id)||0)+1));
+ const summary=groups.map(g=>'<div class="assignment-group-summary"><strong>'+safe(g.name)+'</strong><span>'+(counts.get(g.id)||0)+' / 8 فرق</span><div class="assignment-capacity"><i style="width:'+Math.min(100,((counts.get(g.id)||0)/8)*100)+'%"></i></div></div>').join('');
+ const items=rows.map(x=>'<div class="item assignment-team-row"><div><strong>'+safe(x.team?.name||'فريق')+'</strong><small class="muted">المجموعة الحالية: '+safe(x.group?.name||'غير محددة')+'</small></div><div class="assignment-move"><select data-move-group="'+x.team_id+'" aria-label="المجموعة الجديدة">'+groups.map(g=>'<option value="'+g.id+'" '+(g.id===x.group_id?'selected':'')+'>'+safe(g.name)+'</option>').join('')+'</select><button class="btn light" type="button" data-save-team-group="'+x.team_id+'">نقل</button></div></div>').join('');
+ box.innerHTML='<div class="assignment-groups-summary">'+(summary||'<span class="muted">لا توجد مجموعات لهذه البطولة.</span>')+'</div><div class="assignment-team-list">'+(items||'<p class="muted">لم يتم توزيع أي فريق على هذه البطولة بعد.</p>')+'</div>';
+ box.querySelectorAll('[data-save-team-group]').forEach(button=>button.addEventListener('click',async()=>{
+  const teamId=button.dataset.saveTeamGroup,select=box.querySelector('[data-move-group="'+teamId+'"]'),newGroupId=select.value,old=rows.find(x=>x.team_id===teamId);
+  if(!old||newGroupId===old.group_id)return;
+  if(!groups.some(g=>g.id===newGroupId)){msg('adminMsg','المجموعة المختارة لا تتبع هذه البطولة.','bad');return}
+  const {count,error:countError}=await db.from('competition_teams').select('*',{count:'exact',head:true}).eq('competition_id',compId).eq('group_id',newGroupId);
+  if(countError){msg('adminMsg','تعذر التحقق من سعة المجموعة: '+countError.message,'bad');return}
+  if(count>=8){msg('adminMsg','لا يمكن النقل؛ المجموعة الثانية مكتملة (8 فرق).','bad');return}
+  const {count:matchCount,error:matchError}=await db.from('matches').select('id',{count:'exact',head:true}).eq('competition_id',compId).or('home_team_id.eq.'+teamId+',away_team_id.eq.'+teamId);
+  if(matchError){msg('adminMsg','تعذر التحقق من المباريات المرتبطة بالفريق: '+matchError.message,'bad');return}
+  if(matchCount>0){msg('adminMsg','لا يمكن نقل الفريق بعد جدولة مباريات له في هذه البطولة؛ حفاظاً على سجل المباريات والترتيب.','bad');return}
+  button.disabled=true;button.textContent='جارٍ النقل...';
+  const {error:updateError}=await db.from('competition_teams').update({group_id:newGroupId}).eq('competition_id',compId).eq('team_id',teamId);
+  if(updateError){msg('adminMsg','تعذر نقل الفريق: '+updateError.message,'bad');button.disabled=false;button.textContent='نقل';return}
+  msg('adminMsg','تم نقل الفريق إلى المجموعة الجديدة.','ok');await renderAssignments();
+ }));
 }
 $('assignCompetition').addEventListener('change',loadAssignments);
 $('assignTeamBtn').addEventListener('click',async()=>{
