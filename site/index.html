@@ -803,6 +803,7 @@ function startVisitorPresence(){
   setInterval(heartbeat,45000);
  }catch(error){console.warn('Visitor counter unavailable',error)}
 }
+startVisitorPresence();
 const content=document.getElementById('content');
 const connection=document.getElementById('connection');
 document.getElementById('year').textContent=new Date().getFullYear();
