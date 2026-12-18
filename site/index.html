@@ -769,11 +769,29 @@ body{background:radial-gradient(ellipse at 50% -12%,#e6edf6 0,transparent 44%),#
  #content .group-panel .standing-qualify{display:none!important}
 }
 
+
+/* Audience-first mobile quick navigation */
+.mobile-dock{display:none}
+@media(max-width:720px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .mobile-dock{position:fixed;z-index:1000;right:10px;left:10px;bottom:calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px;border:1px solid #dfe5ee;border-radius:18px;background:#fffffff2;box-shadow:0 10px 35px #101d3530;backdrop-filter:blur(14px)}
+ .mobile-dock button{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:49px;padding:5px 2px;border:0;border-radius:12px;background:transparent;color:#68758a;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+ .mobile-dock button span{font-size:17px;line-height:1.2}
+ .mobile-dock button.active{background:#101d35;color:#f2d99f}
+ .mobile-dock button:focus-visible{outline:3px solid #d6ad55;outline-offset:2px}
+}
 </style></head>
 <body>
 <header class="official-header"><div class="wrap official-header-inner"><div class="brand"><div class="mark"><img class="committee-logo" src="/assets/committee-logo.jpg" alt="الشعار الرسمي للجنة شباب الزبير الأولى"></div><div class="brand-copy"><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p><small>AL-ZUBAIR FIRST YOUTH COMMITTEE</small></div></div>
 <nav id="nav" aria-label="القائمة الرئيسية"><button class="active" data-page="home">الرئيسية</button><button data-page="league">الدوري</button><button data-page="teams">الفرق واللاعبون</button><button data-page="matches">المباريات والنتائج</button><button data-page="stats">الإحصائيات</button><button data-page="archive">أرشيف المواسم</button><button data-page="notifications">التنبيهات</button><button data-page="news">الأخبار والقرارات</button></nav>
 <div id="connection" class="status connection-pill">جارٍ الاتصال بقاعدة البيانات...</div></div></header>
+<nav class="mobile-dock" id="mobile-dock" aria-label="التنقل السريع">
+ <button type="button" class="active" data-dock-page="home" aria-label="الرئيسية"><span aria-hidden="true">⌂</span>الرئيسية</button>
+ <button type="button" data-dock-page="league" aria-label="الدوري"><span aria-hidden="true">🏆</span>الدوري</button>
+ <button type="button" data-dock-page="matches" aria-label="المباريات"><span aria-hidden="true">⚽</span>المباريات</button>
+ <button type="button" data-dock-page="teams" aria-label="الفرق"><span aria-hidden="true">🛡️</span>الفرق</button>
+ <button type="button" data-dock-page="news" aria-label="الأخبار"><span aria-hidden="true">📣</span>الأخبار</button>
+</nav>
 <main class="wrap home-page" id="content">
 <section class="home-hero">
  <div class="home-hero-content">
@@ -930,7 +948,14 @@ async function showPage(page){
   }));
  }
 }
-document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.page==='home'){location.reload();return}showPage(b.dataset.page)});
+function navigateAudiencePage(page){
+ document.querySelectorAll('#nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+ document.querySelectorAll('#mobile-dock button[data-dock-page]').forEach(x=>{const active=x.dataset.dockPage===page;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+ if(page==='home'){location.reload();return}
+ showPage(page);
+}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)navigateAudiencePage(b.dataset.page)});
+document.getElementById('mobile-dock').addEventListener('click',e=>{const b=e.target.closest('button[data-dock-page]');if(b)navigateAudiencePage(b.dataset.dockPage)});
 content.addEventListener('click',async e=>{
  const opener=e.target.closest('[data-team-card-open]');
  if(opener){const modal=document.getElementById('team-id-modal');if(!modal)return;const id=opener.dataset.teamCardOpen;
@@ -939,10 +964,10 @@ content.addEventListener('click',async e=>{
  if(e.target.closest('[data-team-id-close]')||e.target.id==='team-id-modal'){document.getElementById('team-id-modal')?.classList.remove('open');return}
  if(e.target.closest('[data-team-id-share]')){const modal=document.getElementById('team-id-modal'),url=modal?.dataset.teamUrl||location.href,name=modal?.dataset.teamName||'الفريق';if(navigator.share){try{await navigator.share({title:'بطاقة '+name,text:'بطاقة الهوية الرقمية للفريق '+name+' — لجنة شباب الزبير الأولى',url})}catch(err){if(err.name!=='AbortError')alert('تعذرت المشاركة من هذا الجهاز.')}}else{try{await navigator.clipboard.writeText(url);alert('تم نسخ رابط بطاقة الفريق.')}catch(err){alert('المشاركة غير مدعومة في هذا المتصفح.')}}return}
  if(e.target.closest('[data-team-id-print]')){document.body.classList.add('team-id-print');window.print();document.body.classList.remove('team-id-print');return}
- const tile=e.target.closest('[data-home-page]');if(!tile)return;const page=tile.dataset.homePage;const button=document.querySelector('#nav button[data-page="'+page+'"]');if(button)button.click()
+ const tile=e.target.closest('[data-home-page]');if(!tile)return;const page=tile.dataset.homePage;navigateAudiencePage(page)
 });
 content.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-home-page]')){e.preventDefault();e.target.click()}});
-const startupParams=new URLSearchParams(location.search);if(startupParams.get('page')==='teams'||startupParams.get('team')){const teamNav=document.querySelector('#nav button[data-page="teams"]');if(teamNav){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===teamNav));showPage('teams').then(()=>{const target=startupParams.get('team');if(target){const btn=[...content.querySelectorAll('[data-team-card-open]')].find(x=>x.dataset.teamCardOpen===target);btn?.click()}})}}
+const startupParams=new URLSearchParams(location.search);if(startupParams.get('page')==='teams'||startupParams.get('team')){const teamNav=document.querySelector('#nav button[data-page="teams"]');if(teamNav){navigateAudiencePage('teams');showPage('teams').then(()=>{const target=startupParams.get('team');if(target){const btn=[...content.querySelectorAll('[data-team-card-open]')].find(x=>x.dataset.teamCardOpen===target);btn?.click()}})}}
 (async()=>{try{const {error}=await db.from('teams').select('id').limit(1);if(error)throw error;connection.textContent='متصل بقاعدة بيانات اللجنة';connection.className='status ok';await loadHomeNews()}catch(e){connection.textContent='تعذر الاتصال بقاعدة البيانات — تحقق من إعدادات API';connection.className='status bad';document.getElementById('home-news').textContent='لا يمكن تحميل الأخبار حالياً.'}})();
 </script>
 <script>
