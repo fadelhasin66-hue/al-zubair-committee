@@ -47,6 +47,12 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Generate launcher icons from committee logo
+        run: |
+          mkdir -p assets
+          convert -size 1024x1024 xc:"#101d35" site/assets/committee-logo.jpg -resize 850x850 -gravity center -composite assets/icon.png
+          npx capacitor-assets generate --android
+
       - name: Copy app assets
         run: npx cap sync android
 
