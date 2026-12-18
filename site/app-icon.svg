@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#101d35"/>
+  <rect x="24" y="24" width="464" height="464" rx="94" fill="none" stroke="#d6ad55" stroke-width="12"/>
+  <image href="/assets/committee-logo.jpg" x="72" y="72" width="368" height="368" preserveAspectRatio="xMidYMid meet"/>
+</svg>
