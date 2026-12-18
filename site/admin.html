@@ -108,7 +108,9 @@ async function enter(user){
  const {data,error}=await db.from('committee_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!data){await db.auth.signOut();$('login').classList.remove('hidden');msg('loginMsg','هذا الحساب غير مضاف إلى مسؤولي اللجنة. راجع مسؤول قاعدة البيانات.','bad');return}
  $('dashboard').classList.remove('hidden');$('adminEmail').textContent=user.email||'';
- await loadVisitorCounters();\n setInterval(loadVisitorCounters,30000);\n await loadTeams();
+ await loadVisitorCounters();
+ setInterval(loadVisitorCounters,30000);
+ await loadTeams();
  await loadAdminNews();
  await loadAdminDecisions();
  await loadCompetitionOptions();
