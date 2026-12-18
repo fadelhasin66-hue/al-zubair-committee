@@ -714,6 +714,43 @@ body{background:radial-gradient(ellipse at 50% -12%,#e6edf6 0,transparent 44%),#
 }
 .league-competition>.group-panel:nth-of-type(1) .standing-qualify{color:#80551b !important}
 
+
+/* TEAM NAME MOBILE READABILITY FIX */
+@media(max-width:600px){
+ #content .group-panel .standings-scroll{
+  display:block!important;overflow-x:auto!important;overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain;
+ }
+ #content .group-panel .standings-table{
+  width:720px!important;min-width:720px!important;max-width:none!important;
+  table-layout:auto!important;border-collapse:separate!important;
+ }
+ #content .group-panel .standings-table th:first-child,
+ #content .group-panel .standings-table td:first-child{
+  width:205px!important;min-width:205px!important;padding-right:10px!important;
+ }
+ #content .group-panel .standing-team{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  min-width:0!important;white-space:nowrap!important;
+ }
+ #content .group-panel .standing-rank{
+  width:23px!important;height:23px!important;flex:0 0 23px!important;font-size:10px!important;
+ }
+ #content .group-panel .standing-team-name{
+  display:inline-flex!important;align-items:center!important;min-width:0!important;
+  white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;
+  font-size:12px!important;line-height:1.4!important;
+ }
+ #content .group-panel .standing-team-identity{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  min-width:0!important;white-space:nowrap!important;flex-wrap:nowrap!important;
+ }
+ #content .group-panel .standing-team-logo{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+ }
+ #content .group-panel .standing-qualify{white-space:nowrap!important;font-size:9px!important}
+}
+
 </style></head>
 <body>
 <header class="official-header"><div class="wrap official-header-inner"><div class="brand"><div class="mark"><img class="committee-logo" src="/assets/committee-logo.jpg" alt="الشعار الرسمي للجنة شباب الزبير الأولى"></div><div class="brand-copy"><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p><small>AL-ZUBAIR FIRST YOUTH COMMITTEE</small></div></div>
