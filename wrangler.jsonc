@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "al-zubair-committee",
+  "name": "alzubaircommittee",
   "compatibility_date": "2026-12-17",
   "assets": {
     "directory": "./site"
