@@ -1,0 +1,9 @@
+{
+  "appId": "com.alzubaircommittee.app",
+  "appName": "لجنة شباب الزبير الأولى",
+  "webDir": "site",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
