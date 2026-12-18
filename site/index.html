@@ -852,7 +852,7 @@ searchInput?.addEventListener('input',()=>{
  if(q.length<2){searchResults.hidden=true;searchResults.innerHTML='';return}
  searchResults.hidden=false;searchResults.innerHTML='<div class="empty">جارٍ البحث...</div>';
  audienceSearchTimer=setTimeout(async()=>{
-  const pattern='%'+q.replace(/[%_]/g,'\\const empty=t=>'<div class="empty">'+esc(t)+'</div>';')+'%';
+  const pattern='%'+q.replace(/[%_]/g,'')+'%';
   const [teams,players,matches]=await Promise.all([
    db.from('teams').select('id,name').eq('is_active',true).ilike('name',pattern).limit(5),
    db.from('players').select('id,full_name,team_id,team:teams(name)').eq('is_active',true).ilike('full_name',pattern).limit(5),
