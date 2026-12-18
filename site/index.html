@@ -952,7 +952,7 @@ function navigateAudiencePage(page){
  document.querySelectorAll('#nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
  document.querySelectorAll('#mobile-dock button[data-dock-page]').forEach(x=>{const active=x.dataset.dockPage===page;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  if(page==='home'){location.reload();return}
- showPage(page);
+ return showPage(page);
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)navigateAudiencePage(b.dataset.page)});
 document.getElementById('mobile-dock').addEventListener('click',e=>{const b=e.target.closest('button[data-dock-page]');if(b)navigateAudiencePage(b.dataset.dockPage)});
@@ -967,7 +967,7 @@ content.addEventListener('click',async e=>{
  const tile=e.target.closest('[data-home-page]');if(!tile)return;const page=tile.dataset.homePage;navigateAudiencePage(page)
 });
 content.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-home-page]')){e.preventDefault();e.target.click()}});
-const startupParams=new URLSearchParams(location.search);if(startupParams.get('page')==='teams'||startupParams.get('team')){const teamNav=document.querySelector('#nav button[data-page="teams"]');if(teamNav){navigateAudiencePage('teams');showPage('teams').then(()=>{const target=startupParams.get('team');if(target){const btn=[...content.querySelectorAll('[data-team-card-open]')].find(x=>x.dataset.teamCardOpen===target);btn?.click()}})}}
+const startupParams=new URLSearchParams(location.search);if(startupParams.get('page')==='teams'||startupParams.get('team')){const teamNav=document.querySelector('#nav button[data-page="teams"]');if(teamNav){navigateAudiencePage('teams').then(()=>{const target=startupParams.get('team');if(target){const btn=[...content.querySelectorAll('[data-team-card-open]')].find(x=>x.dataset.teamCardOpen===target);btn?.click()}})}}
 (async()=>{try{const {error}=await db.from('teams').select('id').limit(1);if(error)throw error;connection.textContent='متصل بقاعدة بيانات اللجنة';connection.className='status ok';await loadHomeNews()}catch(e){connection.textContent='تعذر الاتصال بقاعدة البيانات — تحقق من إعدادات API';connection.className='status bad';document.getElementById('home-news').textContent='لا يمكن تحميل الأخبار حالياً.'}})();
 </script>
 <script>
