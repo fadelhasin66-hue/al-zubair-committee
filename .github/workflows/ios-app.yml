@@ -1,0 +1,66 @@
+name: Build iOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "site/**"
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/ios-app.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Capacitor dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate iOS project
+        run: npx cap add ios
+
+      - name: Install image conversion tools
+        run: brew install imagemagick
+
+      - name: Generate iOS icons from committee logo
+        run: |
+          mkdir -p assets
+          convert -size 1024x1024 xc:"#101d35" site/assets/committee-logo.jpg -resize 850x850 -gravity center -composite assets/icon.png
+          npx capacitor-assets generate --ios
+
+      - name: Sync iOS app assets
+        run: npx cap sync ios
+
+      - name: Build iOS Simulator app
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          
+      - name: Package simulator app
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -r "$GITHUB_WORKSPACE/al-zubair-committee-ios-simulator.zip" App.app
+
+      - name: Upload iOS simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-zubair-committee-ios-simulator
+          path: al-zubair-committee-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 14
