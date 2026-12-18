@@ -780,11 +780,15 @@ body{background:radial-gradient(ellipse at 50% -12%,#e6edf6 0,transparent 44%),#
  .mobile-dock button.active{background:#101d35;color:#f2d99f}
  .mobile-dock button:focus-visible{outline:3px solid #d6ad55;outline-offset:2px}
 }
+
+/* Audience quick search */
+.audience-search{max-width:1100px;margin:14px auto 0;padding:0 18px}.audience-search-box{position:relative;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:1px solid #e4eaf2;border-radius:14px;box-shadow:0 6px 18px #13223a08}.audience-search-box input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#17243a;font:inherit;font-size:14px}.audience-search-box span{color:#8b6b2d}.audience-search-results{display:grid;gap:6px;margin-top:7px;padding:8px;background:#fff;border:1px solid #e4eaf2;border-radius:13px;box-shadow:0 12px 28px #13223a12}.audience-search-results[hidden]{display:none}.audience-search-results button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px;border:0;border-radius:9px;background:#f7f9fc;color:#17243a;text-align:right;font:inherit;cursor:pointer}.audience-search-results button:hover{background:#f5ecd9}.audience-search-results small{color:#8a95a6;font-size:11px}
 </style></head>
 <body>
 <header class="official-header"><div class="wrap official-header-inner"><div class="brand"><div class="mark"><img class="committee-logo" src="/assets/committee-logo.jpg" alt="الشعار الرسمي للجنة شباب الزبير الأولى"></div><div class="brand-copy"><h1>لجنة شباب الزبير الأولى</h1><p>الرياضة حب، طاعة، احترام</p><small>AL-ZUBAIR FIRST YOUTH COMMITTEE</small></div></div>
 <nav id="nav" aria-label="القائمة الرئيسية"><button class="active" data-page="home">الرئيسية</button><button data-page="league">الدوري</button><button data-page="teams">الفرق واللاعبون</button><button data-page="matches">المباريات والنتائج</button><button data-page="stats">الإحصائيات</button><button data-page="archive">أرشيف المواسم</button><button data-page="notifications">التنبيهات</button><button data-page="news">الأخبار والقرارات</button></nav>
 <div id="connection" class="status connection-pill">جارٍ الاتصال بقاعدة البيانات...</div></div></header>
+<section class="audience-search" aria-label="البحث السريع"><div class="audience-search-box"><span aria-hidden="true">⌕</span><input id="audience-search-input" type="search" placeholder="ابحث عن فريق أو لاعب أو مباراة..." autocomplete="off" aria-label="ابحث عن فريق أو لاعب أو مباراة"><span aria-hidden="true">بحث</span></div><div class="audience-search-results" id="audience-search-results" hidden></div></section>
 <nav class="mobile-dock" id="mobile-dock" aria-label="التنقل السريع">
  <button type="button" class="active" data-dock-page="home" aria-label="الرئيسية"><span aria-hidden="true">⌂</span>الرئيسية</button>
  <button type="button" data-dock-page="league" aria-label="الدوري"><span aria-hidden="true">🏆</span>الدوري</button>
@@ -836,6 +840,35 @@ async function checkCommitteeNotifications(){if(localStorage.getItem('committeeN
 if(localStorage.getItem('committeeNotificationsEnabled')==='1')setTimeout(checkCommitteeNotifications,2500);setInterval(checkCommitteeNotifications,60000);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const empty=t=>'<div class="empty">'+esc(t)+'</div>';
+let audienceSearchTimer=null,audienceSearchRun=0;
+const searchInput=document.getElementById('audience-search-input'),searchResults=document.getElementById('audience-search-results');
+searchInput?.addEventListener('input',()=>{
+ clearTimeout(audienceSearchTimer);const q=searchInput.value.trim();const run=++audienceSearchRun;
+ if(q.length<2){searchResults.hidden=true;searchResults.innerHTML='';return}
+ searchResults.hidden=false;searchResults.innerHTML='<div class="empty">جارٍ البحث...</div>';
+ audienceSearchTimer=setTimeout(async()=>{
+  const pattern='%'+q.replace(/[%_]/g,'\\const empty=t=>'<div class="empty">'+esc(t)+'</div>';')+'%';
+  const [teams,players,matches]=await Promise.all([
+   db.from('teams').select('id,name').eq('is_active',true).ilike('name',pattern).limit(5),
+   db.from('players').select('id,full_name,team_id,team:teams(name)').eq('is_active',true).ilike('full_name',pattern).limit(5),
+   db.from('matches').select('id,status,home_team:teams!matches_home_team_id_fkey(name),away_team:teams!matches_away_team_id_fkey(name)').in('status',['scheduled','live','completed']).limit(80)
+  ]);
+  if(run!==audienceSearchRun)return;
+  const foundMatches=(matches.data||[]).filter(m=>((m.home_team?.name||'')+' '+(m.away_team?.name||'')).toLocaleLowerCase('ar').includes(q.toLocaleLowerCase('ar'))).slice(0,5);
+  const rows=[...(teams.data||[]).map(t=>({type:'team',id:t.id,title:t.name,sub:'فريق'})),...(players.data||[]).map(p=>({type:'player',id:p.id,title:p.full_name,sub:'لاعب · '+(p.team?.name||'')})),...foundMatches.map(m=>({type:'match',id:m.id,title:(m.home_team?.name||'الفريق الأول')+' × '+(m.away_team?.name||'الفريق الثاني'),sub:m.status==='live'?'مباشرة':m.status==='completed'?'انتهت':'قادمة'}))];
+  searchResults.innerHTML=rows.length?rows.map(x=>'<button type="button" data-search-type="'+x.type+'" data-search-id="'+esc(x.id)+'"><span>'+esc(x.title)+'</span><small>'+esc(x.sub)+'</small></button>').join(''):'<div class="empty">ما لقينا نتائج مطابقة.</div>';
+ },280);
+});
+searchResults?.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-search-type]');if(!b)return;
+ const type=b.dataset.searchType,id=b.dataset.searchId;searchResults.hidden=true;searchInput.value='';
+ if(type==='match'){location.href='/match.html?id='+encodeURIComponent(id);return}
+ await navigateAudiencePage('teams');
+ if(type==='team'){const card=[...content.querySelectorAll('[data-team-card-open]')].find(x=>x.dataset.teamCardOpen===id);card?.scrollIntoView({behavior:'smooth',block:'center'});card?.click();return}
+ const teamRow=(await db.from('players').select('team_id').eq('id',id).maybeSingle()).data;
+ if(teamRow?.team_id){const card=[...content.querySelectorAll('[data-team-card-open]')].find(x=>x.dataset.teamCardOpen===teamRow.team_id);card?.scrollIntoView({behavior:'smooth',block:'center'});}
+});
+
 async function loadHomeNews(){
  const {data,error}=await db.from('news').select('title,body,published_at').eq('status','published').order('published_at',{ascending:false}).limit(3);
  const el=document.getElementById('home-news');
