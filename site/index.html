@@ -792,7 +792,17 @@ body{background:radial-gradient(ellipse at 50% -12%,#e6edf6 0,transparent 44%),#
 <script>
 const SUPABASE_URL='https://nrlsdmvandxszmtyhkgb.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5wFDREeN9Kzd4Y1-gyK2zw_0qZD6Tlm';
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+function startVisitorPresence(){
+ try{
+  let visitorId=sessionStorage.getItem('committeeVisitorSession');
+  if(!visitorId){visitorId=crypto.randomUUID();sessionStorage.setItem('committeeVisitorSession',visitorId)}
+  const heartbeat=()=>db.from('site_visitors').upsert({visitor_id:visitorId,last_seen_at:new Date().toISOString()},{onConflict:'visitor_id'});
+  heartbeat();
+  setInterval(heartbeat,45000);
+ }catch(error){console.warn('Visitor counter unavailable',error)}
+}
 const content=document.getElementById('content');
 const connection=document.getElementById('connection');
 document.getElementById('year').textContent=new Date().getFullYear();
