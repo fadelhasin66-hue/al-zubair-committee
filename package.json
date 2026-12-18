@@ -1,0 +1,18 @@
+{
+  "name": "al-zubair-first-youth-committee",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official Android and iOS app for Al-Zubair First Youth Committee",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:debug": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  }
+}
