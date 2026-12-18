@@ -1018,7 +1018,7 @@ async function showTeamDetail(teamId){
 function navigateAudiencePage(page){
  document.querySelectorAll('#nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
  document.querySelectorAll('#mobile-dock button[data-dock-page]').forEach(x=>{const active=x.dataset.dockPage===page;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
- if(page==='home'){pageRenderId++;content.innerHTML=homePageMarkup;history.replaceState({},'','/');return Promise.resolve()}
+ if(page==='home'){pageRenderId++;content.innerHTML=homePageMarkup;history.replaceState({},'','/');loadHomeNews();return Promise.resolve()}
  return showPage(page);
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)navigateAudiencePage(b.dataset.page)});
