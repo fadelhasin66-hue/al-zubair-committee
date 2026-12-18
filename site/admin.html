@@ -376,7 +376,7 @@ async function loadAdminMatches(){
   if(['yellow_card','red_card','substitution'].includes(type)&&!playerId){msg('adminMsg','اختر اللاعب المرتبط بالحدث.','bad');return}
   if(type==='substitution'&&(!relatedId||relatedId===playerId)){msg('adminMsg','اختر لاعباً بديلاً مختلفاً عن اللاعب الخارج.','bad');return}
   if(type==='substitution'&&(!roster.some(p=>p.id===playerId&&p.team_id===teamId)||!roster.some(p=>p.id===relatedId&&p.team_id===teamId))){msg('adminMsg','يجب أن يكون اللاعبان من الفريق نفسه.','bad');return}
-  const payload={match_id:matchId,event_type:type,team_id:['yellow_card','red_card','substitution'].includes(type)?teamId:null,player_id:playerId||null,related_player_id:type==='substitution'?relatedId:null,minute:minuteValue===''?null:Number(minuteValue),added_time:addedValue===''?null:Number(addedValue),notes:notes||null};
+  const payload={match_id:matchId,event_type:type,team_id:['yellow_card','red_card','substitution'].includes(type)?teamId:null,player_id:['yellow_card','red_card','substitution'].includes(type)?playerId:null,related_player_id:type==='substitution'?relatedId:null,minute:minuteValue===''?null:Number(minuteValue),added_time:addedValue===''?null:Number(addedValue),notes:notes||null};
   const button=card.querySelector('[data-add-match-event]');button.disabled=true;button.textContent='جارٍ الحفظ...';
   const {error:insertError}=await db.from('match_events').insert(payload);
   if(insertError){button.disabled=false;button.textContent='＋ تسجيل الحدث';msg('adminMsg','تعذر تسجيل الحدث: '+insertError.message,'bad');return}
