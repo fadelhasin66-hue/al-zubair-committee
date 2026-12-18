@@ -120,8 +120,10 @@ async function loadTeams(){
   if(hint)hint.textContent=opening?'اضغط لإخفاء لاعبي الفريق':'اضغط لعرض لاعبي الفريق';
  };
  $('teamsList').onclick=e=>{
-  if(e.target.closest('[data-edit-team]'))return;
-  const header=e.target.closest('[data-team-toggle]');
+  if(e.target.closest('button,a,input,select,textarea,[data-team-roster]'))return;
+  const card=e.target.closest('[data-team-card]');
+  if(!card)return;
+  const header=card.querySelector('[data-team-toggle]');
   if(!header)return;
   toggleTeam(header);
  };
