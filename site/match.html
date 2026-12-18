@@ -10,7 +10,7 @@
 :root{--navy:#101d35;--navy2:#20395f;--gold:#d6ad55;--paper:#f3f5f9;--ink:#17243a;--muted:#718096}
 *{box-sizing:border-box;font-family:'IBM Plex Sans Arabic',sans-serif}body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans Arabic',sans-serif}
 header{padding:18px max(5vw,18px);background:linear-gradient(130deg,var(--navy),var(--navy2));border-bottom:4px solid var(--gold);color:#fff}
-header a{color:#f2d99f;text-decoration:none;font-size:13px}.wrap{max-width:980px;margin:auto}
+header a{color:#f2d99f;text-decoration:none;font-size:13px}.wrap{max-width:980px;margin:auto}.match-brand{display:flex;align-items:center;gap:13px;margin-top:10px}.match-brand img{width:54px;height:54px;object-fit:cover;border:1px solid var(--gold);border-radius:14px}
 main{max-width:980px;margin:24px auto;padding:0 16px}
 .hero{padding:25px;border-radius:22px;background:radial-gradient(circle at 10% 0,#36547e,transparent 38%),linear-gradient(130deg,#0b172b,#20395f);color:white;box-shadow:0 16px 36px #101d3525}
 .kicker{color:#f2d99f;font-size:12px;font-weight:bold}.comp{text-align:center;color:#d9e2ef;font-size:13px;margin-top:15px}
@@ -26,7 +26,7 @@ main{max-width:980px;margin:24px auto;padding:0 16px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="/">← العودة إلى المباريات</a><div style="font-weight:bold;font-size:17px;margin-top:10px">لجنة شباب الزبير الأولى</div></div></header>
+<header><div class="wrap"><a href="/">← العودة إلى المباريات</a><div class="match-brand"><img src="/assets/committee-logo.jpg" alt="الشعار الرسمي للجنة شباب الزبير الأولى"><div style="font-weight:bold;font-size:17px">لجنة شباب الزبير الأولى</div></div></div></header>
 <main id="app"><div class="panel">جارٍ تحميل تفاصيل المباراة...</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
