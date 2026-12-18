@@ -875,11 +875,20 @@ searchResults?.addEventListener('click',async e=>{
 });
 
 async function loadHomeNews(){
- const {data,error}=await db.from('news').select('title,body,published_at').eq('status','published').order('published_at',{ascending:false}).limit(3);
  const el=document.getElementById('home-news');
- if(error){el.textContent='تعذر تحميل الأخبار حالياً.';return}
+ if(!el)return;
  el.className='data-list';
- el.innerHTML=data.length?data.map(n=>'<article class="data-item"><strong>'+esc(n.title)+'</strong><div class="data-meta">'+esc(n.body)+'</div></article>').join(''):empty('لا توجد أخبار منشورة حالياً.');
+ try{
+  const {data,error}=await db.from('news').select('title,body,published_at').eq('status','published').order('published_at',{ascending:false}).limit(3);
+  const current=document.getElementById('home-news');
+  if(!current||current!==el)return;
+  if(error)throw error;
+  current.innerHTML=data?.length?data.map(n=>'<article class="data-item"><strong>'+esc(n.title)+'</strong><div class="data-meta">'+esc(n.body)+'</div></article>').join(''):empty('لا توجد أخبار منشورة حالياً.');
+ }catch(error){
+  const current=document.getElementById('home-news');
+  if(current===el)current.textContent='تعذر تحميل الأخبار حالياً.';
+  console.warn('Home news could not be loaded',error);
+ }
 }
 let pageRenderId=0;
 async function showPage(page){
@@ -1038,7 +1047,7 @@ async function checkDatabaseConnection(attempt=1){
   if(result.error)throw result.error;
   connection.textContent='متصل بقاعدة بيانات اللجنة';
   connection.className='status ok';
-  await loadHomeNews();
+  loadHomeNews();
  }catch(e){
   const message=String(e?.message||e||'خطأ غير معروف');
   const transient=e instanceof TypeError||/fetch|network|timeout|temporar|502|503|504/i.test(message);
