@@ -1030,7 +1030,31 @@ content.addEventListener('click',async e=>{
 });
 content.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-home-page]')){e.preventDefault();e.target.click()}});
 const startupParams=new URLSearchParams(location.search);if(startupParams.get('page')==='teams'||startupParams.get('team')){const teamNav=document.querySelector('#nav button[data-page="teams"]');if(teamNav){navigateAudiencePage('teams').then(()=>{const target=startupParams.get('team');if(target)showTeamDetail(target)})}}
-(async()=>{try{const {error}=await db.from('teams').select('id').limit(1);if(error)throw error;connection.textContent='متصل بقاعدة بيانات اللجنة';connection.className='status ok';await loadHomeNews()}catch(e){connection.textContent='تعذر الاتصال بقاعدة البيانات — تحقق من إعدادات API';connection.className='status bad';document.getElementById('home-news').textContent='لا يمكن تحميل الأخبار حالياً.'}})();
+async function checkDatabaseConnection(attempt=1){
+ connection.textContent=attempt===1?'جارٍ الاتصال بقاعدة بيانات اللجنة...':'إعادة محاولة الاتصال ('+attempt+'/3)...';
+ connection.className='status';
+ try{
+  const result=await db.from('teams').select('id').limit(1);
+  if(result.error)throw result.error;
+  connection.textContent='متصل بقاعدة بيانات اللجنة';
+  connection.className='status ok';
+  await loadHomeNews();
+ }catch(e){
+  const message=String(e?.message||e||'خطأ غير معروف');
+  const transient=e instanceof TypeError||/fetch|network|timeout|temporar|502|503|504/i.test(message);
+  if(attempt<3&&transient){
+   await new Promise(resolve=>setTimeout(resolve,700*attempt));
+   return checkDatabaseConnection(attempt+1);
+  }
+  const detail=/Failed to fetch|fetch failed|NetworkError/i.test(message)?'تعذر الوصول إلى خادم Supabase من هذا الاتصال. افحص الشبكة أو مانع المحتوى.':/JWT|API key|apikey|unauthorized/i.test(message)?'مفتاح API مرفوض أو غير صالح.':/permission|row-level security|42501/i.test(message)?'رفضت صلاحيات القراءة في قاعدة البيانات.':message.slice(0,180);
+  connection.className='status bad';
+  connection.innerHTML='<span>تعذر الاتصال بقاعدة البيانات: '+esc(detail)+'</span> <button type="button" id="retry-database" style="margin-inline-start:8px;padding:5px 10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer">إعادة المحاولة</button>';
+  document.getElementById('home-news').textContent='لا يمكن تحميل الأخبار حالياً. أعد المحاولة بعد استعادة الاتصال.';
+  document.getElementById('retry-database')?.addEventListener('click',()=>checkDatabaseConnection(1),{once:true});
+  console.error('Database connection check failed',e);
+ }
+}
+checkDatabaseConnection();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
