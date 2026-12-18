@@ -838,6 +838,7 @@ function startVisitorPresence(){
 }
 startVisitorPresence();
 const content=document.getElementById('content');
+const homePageMarkup=content.innerHTML;
 const connection=document.getElementById('connection');
 document.getElementById('year').textContent=new Date().getFullYear();
 async function seedNotificationBaseline(){const [n,m]=await Promise.all([db.from('news').select('id').eq('status','published').order('published_at',{ascending:false}).limit(20),db.from('matches').select('id').eq('status','completed').order('kickoff_at',{ascending:false}).limit(20)]);localStorage.setItem('committeeSeenNews',JSON.stringify((n.data||[]).map(x=>x.id)));localStorage.setItem('committeeSeenMatches',JSON.stringify((m.data||[]).map(x=>x.id)))}
@@ -1017,7 +1018,7 @@ async function showTeamDetail(teamId){
 function navigateAudiencePage(page){
  document.querySelectorAll('#nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
  document.querySelectorAll('#mobile-dock button[data-dock-page]').forEach(x=>{const active=x.dataset.dockPage===page;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
- if(page==='home'){location.reload();return}
+ if(page==='home'){pageRenderId++;content.innerHTML=homePageMarkup;history.replaceState({},'','/');return Promise.resolve()}
  return showPage(page);
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)navigateAudiencePage(b.dataset.page)});
