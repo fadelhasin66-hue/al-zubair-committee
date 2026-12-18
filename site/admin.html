@@ -47,7 +47,7 @@ textarea{min-height:100px;resize:vertical}.btn{border:0;border-radius:10px;backg
 <nav class="admin-nav" aria-label="أقسام لوحة الإدارة">
 <a href="#admin-overview">الرئيسية</a><a href="#teams-panel">الفرق واللاعبون</a><a href="#competitions-panel">البطولات</a><a href="#matches-panel">المباريات</a><a href="#news-panel">الأخبار والقرارات</a>
 </nav>
-<div class="panel admin-overview" id="admin-overview"><div class="row" style="align-items:center"><div><h2>مرحباً بك في لوحة الإدارة</h2><div class="muted" id="adminEmail"></div></div><button class="btn light" id="logout" type="button">تسجيل الخروج</button></div><div id="adminMsg" class="msg ok">تم التحقق من صلاحية مسؤول اللجنة.</div><div class="row" style="gap:12px;margin-top:16px"><div class="panel" style="flex:1;margin:0"><div class="muted">إجمالي الزيارات</div><strong id="visitorTotal" style="font-size:30px">—</strong></div><div class="panel visitor-live-card" style="flex:1;margin:0"><div class="visitor-live-label"><span id="visitorLiveDot" class="visitor-live-dot"></span><span>الموجودون الآن</span></div><strong id="visitorOnline" class="visitor-live-count">—</strong></div></div><div class="muted" id="visitorCounterStatus">عداد الزوار</div></div>
+<div class="panel admin-overview" id="admin-overview"><div class="row" style="align-items:center"><div><h2>مرحباً بك في لوحة الإدارة</h2><div class="muted" id="adminEmail"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn light" id="refreshDashboard" type="button">تحديث البيانات</button><button class="btn light" id="logout" type="button">تسجيل الخروج</button></div></div><div id="adminMsg" class="msg ok">تم التحقق من صلاحية مسؤول اللجنة.</div><div class="row" style="gap:12px;margin-top:16px"><div class="panel" style="flex:1;margin:0"><div class="muted">إجمالي الزيارات</div><strong id="visitorTotal" style="font-size:30px">—</strong></div><div class="panel visitor-live-card" style="flex:1;margin:0"><div class="visitor-live-label"><span id="visitorLiveDot" class="visitor-live-dot"></span><span>الموجودون الآن</span></div><strong id="visitorOnline" class="visitor-live-count">—</strong></div></div><div class="muted" id="visitorCounterStatus">عداد الزوار</div></div>
 <div class="panel" id="teams-panel"><h2>إدارة الفرق واللاعبين</h2><form id="teamForm"><label>اسم الفريق</label><input id="teamName" required maxlength="120"><label>الاسم المختصر (اختياري)</label><input id="teamShort" maxlength="30"><button class="btn gold" type="submit">حفظ الفريق</button></form><div id="teamsList"></div></div>
 <div class="panel" id="players-panel"><h2>إضافة لاعب</h2>
 <form id="playerForm"><label>اسم اللاعب الكامل</label><input id="playerName" required maxlength="140">
@@ -540,5 +540,23 @@ async function loadAdminDecisions(){
  }));
 }
 $('decisionForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('decisionStatus').value;const {error}=await db.from('official_decisions').insert({decision_number:$('decisionNumber').value.trim()||null,title:$('decisionTitle').value.trim(),body:$('decisionBody').value.trim(),issued_on:$('decisionDate').value||null,status});if(error){msg('adminMsg','تعذر حفظ القرار: '+error.message,'bad');return}$('decisionForm').reset();msg('adminMsg','تم حفظ القرار بنجاح.','ok');await loadAdminDecisions()});
+$('refreshDashboard').addEventListener('click',async()=>{
+ const button=$('refreshDashboard');
+ if(button.disabled)return;
+ button.disabled=true;button.textContent='جارٍ التحديث...';
+ try{
+  await loadVisitorCounters();
+  await loadTeams();
+  await loadAdminNews();
+  await loadAdminDecisions();
+  await loadCompetitionOptions();
+  await loadArchiveOptions();
+  $('assignCompetition').innerHTML='<option value="">اختر البطولة</option>'+competitionsCache.map(c=>'<option value="'+c.id+'">'+safe(c.name)+'</option>').join('');
+  await loadMatchTeams();
+  await loadAdminMatches();
+  msg('adminMsg','تم تحديث بيانات لوحة الإدارة.','ok');
+ }catch(error){msg('adminMsg','تعذر إكمال تحديث البيانات: '+(error.message||'حدث خطأ غير متوقع'),'bad')}
+ finally{button.disabled=false;button.textContent='تحديث البيانات'}
+});
 (async()=>{const {data}=await db.auth.getSession();if(data.session?.user)await enter(data.session.user)})();
 </script></body></html>
