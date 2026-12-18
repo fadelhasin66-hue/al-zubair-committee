@@ -818,17 +818,19 @@ async function showPage(page){
   const items=[...(n.data||[]).map(x=>({...x,kind:'خبر'})),...(d.data||[]).map(x=>({...x,kind:'قرار رسمي'}))];
   html=items.length?items.map(x=>'<article class="data-item"><strong>'+esc(x.kind)+': '+esc(x.title)+'</strong><div class="data-meta">'+esc(x.body)+'</div></article>').join(''):empty('لا توجد أخبار أو قرارات منشورة حالياً.');
  }else if(page==='league'){
-  const [competitionsResult,groupsResult,entriesResult,matchesResult]=await Promise.all([
+  const [competitionsResult,groupsResult,entriesResult,teamsResult,matchesResult]=await Promise.all([
    db.from('competitions').select('id,name,status,season:seasons(name)').in('status',['active','completed']).order('created_at',{ascending:false}),
    db.from('competition_groups').select('id,competition_id,name,group_order'),
-   db.from('competition_teams').select('competition_id,group_id,team:teams(id,name,logo_path)'),
+   db.from('competition_teams').select('competition_id,group_id,team_id'),
+   db.from('teams').select('id,name,logo_path'),
    db.from('matches').select('competition_id,group_id,home_team_id,away_team_id,home_score,away_score,status,is_final').eq('status','completed')
   ]);
-  error=competitionsResult.error||groupsResult.error||entriesResult.error||matchesResult.error;
+  error=competitionsResult.error||groupsResult.error||entriesResult.error||teamsResult.error||matchesResult.error;
   data=competitionsResult.data||[];
-  const groups=groupsResult.data||[],entries=entriesResult.data||[],played=matchesResult.data||[];
+  const groups=groupsResult.data||[],entries=entriesResult.data||[],teams=teamsResult.data||[],played=matchesResult.data||[];
+  const teamsById=new Map(teams.map(team=>[team.id,team]));
   const makeTable=(competition,group)=>{
-   const clubs=entries.filter(e=>e.competition_id===competition.id&&e.group_id===group.id&&e.team).map(e=>e.team);
+   const clubs=entries.filter(e=>e.competition_id===competition.id&&e.group_id===group.id&&teamsById.has(e.team_id)).map(e=>teamsById.get(e.team_id));
    const stats=clubs.map(team=>({id:team.id,name:team.name,logo_path:team.logo_path||null,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
    const byId=new Map(stats.map(s=>[s.id,s]));
    played.filter(m=>m.competition_id===competition.id&&m.group_id===group.id&&!m.is_final&&m.home_score!==null&&m.away_score!==null).forEach(m=>{
