@@ -1120,7 +1120,7 @@ content.addEventListener('click',async e=>{
  const tile=e.target.closest('[data-home-page]');if(!tile)return;const page=tile.dataset.homePage;navigateAudiencePage(page)
 });
 content.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-home-page]')){e.preventDefault();e.target.click()}});
-const startupParams=new URLSearchParams(location.search);if(startupParams.get('page')==='teams'||startupParams.get('team')){const teamNav=document.querySelector('#nav button[data-page="teams"]');if(teamNav){navigateAudiencePage('teams').then(()=>{const target=startupParams.get('team');if(target)showTeamDetail(target)})}}
+const startupParams=new URLSearchParams(location.search);if(startupParams.get('page')==='teams'||startupParams.get('team')){const teamNav=document.querySelector('#nav button[data-page="teams"]');if(teamNav){navigateAudiencePage('teams').then(async()=>{const target=startupParams.get('team'),playerId=startupParams.get('player');if(target){await showTeamDetail(target);if(playerId)await showPlayerDetail(playerId,target)}})}}
 async function checkDatabaseConnection(attempt=1){
  connection.textContent=attempt===1?'جارٍ الاتصال بقاعدة بيانات اللجنة...':'إعادة محاولة الاتصال ('+attempt+'/3)...';
  connection.className='status';
