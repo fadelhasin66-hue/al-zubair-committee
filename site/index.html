@@ -868,16 +868,6 @@ body{background:radial-gradient(ellipse at 50% -12%,#e6edf6 0,transparent 44%),#
 </div>
 <section class="home-news-panel"><div class="home-news-heading"><div><span>من اللجنة إليكم</span><h2>آخر الأخبار والتحديثات</h2></div><div class="news-live"><i></i> تحديثات رسمية</div></div><div id="home-news" class="empty">جارٍ تحميل الأخبار المنشورة...</div></section>
 </main><footer>لجنة شباب الزبير الأولى © <span id="year"></span> — الرياضة حب، طاعة، احترام</footer>
-<script>
-window.__committeeLoaderWatchdog=setTimeout(function(){
- const loader=document.getElementById('committee-loader');
- if(loader&&!loader.classList.contains('is-hidden')){
-  loader.classList.add('is-hidden');
-  const status=document.getElementById('connection');
-  if(status){status.className='status bad';status.textContent='تأخر تحميل خدمات الموقع. حدّث الصفحة أو جرّب بعد قليل.';}
- }
-},15000);
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script>
 const SUPABASE_URL='https://nrlsdmvandxszmtyhkgb.supabase.co';
@@ -1170,6 +1160,7 @@ async function checkDatabaseConnection(attempt=1){
   connection.textContent='متصل بقاعدة بيانات اللجنة';
   connection.className='status ok';
   clearTimeout(window.__committeeLoaderWatchdog);
+  clearTimeout(window.__committeeLoaderFallback);
   document.getElementById('committee-loader')?.classList.add('is-hidden');
   loadHomeNews();
  }catch(e){
@@ -1189,9 +1180,25 @@ async function checkDatabaseConnection(attempt=1){
   console.error('Database connection check failed',e);
  }
 }
+window.__committeeLoaderWatchdog=setTimeout(function(){
+ const loader=document.getElementById('committee-loader');
+ if(loader&&!loader.classList.contains('is-hidden')){
+  loader.classList.add('is-hidden');
+  const status=document.getElementById('connection');
+  if(status){status.className='status bad';status.textContent='تأخر الاتصال بالخدمات. أعد المحاولة من الزر أو حدّث الصفحة.';}
+ }
+},30000);
 checkDatabaseConnection();
 </script>
 <script>
+window.__committeeLoaderFallback=setTimeout(function(){
+ const loader=document.getElementById('committee-loader');
+ if(loader&&!loader.classList.contains('is-hidden')){
+  loader.classList.add('is-hidden');
+  const status=document.getElementById('connection');
+  if(status){status.className='status bad';status.textContent='تعذر تهيئة خدمات الموقع. أعد تحميل الصفحة.';}
+ }
+},45000);
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
