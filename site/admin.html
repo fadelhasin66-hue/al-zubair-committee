@@ -48,8 +48,7 @@ textarea{min-height:100px;resize:vertical}.btn{display:inline-flex;align-items:c
 .assignment-groups-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.assignment-group-summary{padding:12px;border:1px solid #e5eaf1;border-radius:10px;background:#f8fafd}.assignment-group-summary>strong{display:block}.assignment-group-summary>span{display:block;margin-top:5px;color:#8b6b2d;font-size:12px;font-weight:700}.assignment-capacity{height:6px;margin-top:8px;background:#e8edf3;border-radius:20px;overflow:hidden}.assignment-capacity i{display:block;height:100%;background:var(--gold);border-radius:20px}.assignment-team-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.assignment-team-row small{display:block;margin-top:4px}.assignment-move{display:flex;align-items:center;gap:7px}.assignment-move select{max-width:150px;min-width:110px;padding:8px}.assignment-move .btn{margin:0;white-space:nowrap}@media(max-width:520px){.assignment-groups-summary{grid-template-columns:1fr}.assignment-team-row{align-items:flex-start;flex-direction:column}.assignment-move{width:100%}.assignment-move select{flex:1;max-width:none}}
 .visitor-live-label{display:flex;align-items:center;gap:8px;color:#68758a;font-size:13px}.visitor-live-dot{width:9px;height:9px;border-radius:50%;background:#aab3c0;display:inline-block;flex:0 0 auto}.visitor-live-count{display:block;font-size:30px;color:#68758a;transition:color .2s}.visitor-live-card.is-online .visitor-live-label{color:#168344;font-weight:700}.visitor-live-card.is-online .visitor-live-dot{background:#20b45a;box-shadow:0 0 0 4px #20b45a20}.visitor-live-card.is-online .visitor-live-count{color:#168344}
 /* ANCHOR OFFSET: keep section headings visible below the sticky admin navigation */
-#dashboard [id$="-panel"],#dashboard #admin-overview{scroll-margin-top:92px}
-.visitor-analytics{margin-top:18px;padding-top:16px;border-top:1px solid #e8edf3}.visitor-analytics-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.visitor-analytics-head h3{margin:0;color:var(--navy);font-size:17px}.visitor-analytics-head span,.visitor-privacy-note{font-size:11px;color:var(--muted)}.visitor-analytics-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.visitor-analytics-stats>div{padding:13px;border-radius:12px;background:#f5f7fa}.visitor-analytics-stats small{display:block;color:var(--muted)}.visitor-analytics-stats strong{display:block;color:var(--navy);font-size:23px;margin-top:4px}.visitor-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.visitor-analytics-grid section,.visitor-recent{min-width:0;padding:12px;border:1px solid #e8edf3;border-radius:12px;background:#fff}.visitor-analytics h4{margin:0 0 9px;color:var(--navy);font-size:13px}.visitor-breakdown{display:grid;gap:7px}.visitor-breakdown-row{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:8px;background:#f7f9fc;font-size:12px}.visitor-breakdown-row span{color:#53627a;overflow-wrap:anywhere}.visitor-breakdown-row b{color:var(--navy);white-space:nowrap}.visitor-empty{font-size:12px;color:var(--muted);padding:5px}.visitor-recent{margin-top:10px}.visitor-recent .visitor-breakdown-row{align-items:flex-start}.visitor-recent .visitor-breakdown-row span{flex:1}.visitor-privacy-note{line-height:1.8;margin:12px 0 0}@media(max-width:600px){.visitor-analytics-grid{grid-template-columns:1fr}.visitor-analytics-head{align-items:flex-start}.visitor-analytics-stats>div{padding:10px}}</style></head>
+#dashboard [id$="-panel"],#dashboard #admin-overview{scroll-margin-top:92px}</style></head>
 <body>
 <header><div class="wrap admin-brand"><img src="/assets/committee-logo.jpg" alt="الشعار الرسمي للجنة شباب الزبير الأولى"><div><h1>لوحة إدارة لجنة شباب الزبير الأولى</h1><p>دخول خاص بإدارة اللجنة — الرياضة حب، طاعة، احترام</p></div></div></header>
 <main>
@@ -163,42 +162,13 @@ async function loadOnlineVisitorDetails(){
   return '<div class="visitor-breakdown-row" style="align-items:flex-start;gap:12px"><span><b>زائر '+(index+1)+'</b><br><small>'+safe(device)+' · '+safe(browser)+'<br>'+safe(place)+'<br>الصفحة: '+safe(page)+'</small></span><small>آخر نشاط: '+safe(seen)+'</small></div>';
  }).join('');
 }
-async function loadVisitorAnalytics(){
- const status=$('visitorAnalyticsStatus');
- status.textContent='جارٍ تحميل التحليلات...';
- const since=new Date(Date.now()-30*24*60*60*1000).toISOString();
- const {data,error}=await db.from('visitor_events').select('visitor_id,visited_at,page_path,referrer_host,traffic_source,device_type,browser_name,country_code,city_name').gte('visited_at',since).order('visited_at',{ascending:false}).limit(500);
- if(error){status.textContent='تعذر تحميل التحليلات: '+error.message;return}
- const rows=data||[];
- $('visitorEventTotal').textContent=rows.length.toLocaleString('ar-IQ');
- $('visitorUniqueTotal').textContent=new Set(rows.map(x=>x.visitor_id)).size.toLocaleString('ar-IQ');
- const labels={mobile:'هاتف',tablet:'جهاز لوحي',desktop:'كمبيوتر',unknown:'غير معروف',direct:'مباشر',google:'Google',facebook:'Facebook',instagram:'Instagram',x:'X',tiktok:'TikTok',youtube:'YouTube',other:'مواقع أخرى'};
- const render=(id,key,mapper)=>{
-  const counts={};rows.forEach(x=>{const raw=key(x)||'unknown';const label=mapper?mapper(raw):(labels[raw]||raw);counts[label]=(counts[label]||0)+1});
-  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  $(id).innerHTML=top.length?top.map(([name,count])=>'<div class="visitor-breakdown-row"><span>'+safe(name)+'</span><b>'+count.toLocaleString('ar-IQ')+'</b></div>').join(''):'<div class="visitor-empty">لا توجد بيانات بعد</div>';
- };
- render('visitorDevices',x=>x.device_type);
- render('visitorBrowsers',x=>x.browser_name);
- render('visitorSources',x=>x.traffic_source);
- render('visitorPages',x=>x.page_path||'/');
- render('visitorLocations',x=>x.city_name?(x.city_name+(x.country_code?' — '+x.country_code:'')):(x.country_code||''));
- $('visitorRecent').innerHTML=rows.length?rows.slice(0,8).map(x=>{
-  const place=x.city_name||x.country_code||'الموقع غير متاح';
-  const when=new Date(x.visited_at).toLocaleString('ar-IQ',{dateStyle:'short',timeStyle:'short'});
-  return '<div class="visitor-breakdown-row"><span>'+safe(when)+' — '+safe(labels[x.device_type]||x.device_type)+' / '+safe(x.browser_name)+'<br><small>'+safe(x.page_path)+' · '+safe(place)+' · '+safe(labels[x.traffic_source]||x.traffic_source)+'</small></span></div>';
- }).join(''):'<div class="visitor-empty">ستظهر الزيارات الجديدة هنا بعد تسجيلها.</div>';
- status.textContent='آخر 30 يوماً · آخر 500 زيارة مسجلة';
-}
 async function enter(user){
  $('login').classList.add('hidden');
  const {data,error}=await db.from('committee_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!data){await db.auth.signOut();$('login').classList.remove('hidden');msg('loginMsg','هذا الحساب غير مضاف إلى مسؤولي اللجنة. راجع مسؤول قاعدة البيانات.','bad');return}
  $('dashboard').classList.remove('hidden');$('adminEmail').textContent=user.email||'';
  await loadVisitorCounters();
- await loadVisitorAnalytics();
  setInterval(loadVisitorCounters,30000);
- setInterval(loadVisitorAnalytics,60000);
  await loadTeams();
  await loadAdminNews();
  await loadAdminDecisions();
@@ -638,7 +608,6 @@ $('refreshDashboard').addEventListener('click',async()=>{
  button.disabled=true;button.textContent='جارٍ التحديث...';
  try{
   await loadVisitorCounters();
-  await loadVisitorAnalytics();
   await loadTeams();
   await loadAdminNews();
   await loadAdminDecisions();
