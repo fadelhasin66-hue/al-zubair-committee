@@ -29,6 +29,19 @@ textarea{min-height:100px;resize:vertical}.btn{display:inline-flex;align-items:c
 .team-roster-list{margin-top:14px;padding-top:12px;border-top:1px solid #e8edf3;cursor:default}
 .team-player-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;margin-top:8px;border:1px solid #e8edf3;border-radius:10px;background:#fff}
 .team-player-actions{display:flex;gap:6px;flex:0 0 auto}
+/* Refined team and player cards */
+.team-roster-card{position:relative;overflow:hidden;padding:16px 17px;border:1px solid #e1e7f0;border-radius:15px;background:linear-gradient(145deg,#fff 0%,#fbfcfe 100%);box-shadow:0 3px 12px #17243a08}
+.team-roster-card::before{content:'';position:absolute;inset:0 0 0 auto;width:4px;background:linear-gradient(180deg,var(--gold),#ead7a8)}
+.team-roster-card:hover{border-color:#d6ad55;box-shadow:0 7px 20px #17243a12}
+.team-roster-head strong{font-size:16px;color:var(--navy);line-height:1.7}
+.team-roster-head .muted{display:inline-block;margin-right:5px;padding:2px 8px;border-radius:20px;background:#eef2f7;font-size:11px}
+.team-roster-count{display:inline-flex;align-items:center;margin-bottom:5px;padding:5px 11px;border-radius:20px;background:#f5edda;color:#76591e;font-size:12px;font-weight:700}
+.team-player-row{padding:12px 13px;border-color:#e5eaf1;border-radius:12px;background:#fff;box-shadow:0 2px 7px #17243a06;transition:border-color .18s,box-shadow .18s}
+.team-player-row:hover{border-color:#d6ad55;box-shadow:0 4px 12px #17243a0c}
+.team-player-row strong{color:var(--navy);font-size:14px}
+.team-player-row .muted{margin-top:3px;font-size:12px}
+.team-player-actions .btn{min-height:36px;margin-top:0;padding:7px 12px;font-size:12px}
+@media(max-width:600px){.team-roster-card{padding:13px}.team-roster-head{gap:8px}.team-roster-head strong{font-size:14px}.team-player-row{padding:10px}.team-player-actions .btn{padding:6px 9px}}
 @media(max-width:600px){.team-roster-head{align-items:flex-start}.team-roster-head>.btn{margin-top:0;padding:8px;font-size:11px}.team-player-row{align-items:flex-start}.team-player-actions{flex-direction:column}}
 
  .match-admin-tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr) auto;gap:9px;align-items:center;margin-top:14px;padding:12px;border:1px solid #e5eaf1;border-radius:12px;background:#f8fafd}.match-admin-tools input,.match-admin-tools select{min-width:0;padding:10px;font-size:13px}.match-admin-tools .muted{white-space:nowrap}@media(max-width:600px){.match-admin-tools{grid-template-columns:1fr 1fr}.match-admin-tools input{grid-column:1/-1}.match-admin-tools .muted{grid-column:1/-1}}
