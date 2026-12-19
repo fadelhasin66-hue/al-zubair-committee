@@ -46,7 +46,6 @@ textarea{min-height:100px;resize:vertical}.btn{display:inline-flex;align-items:c
 
  .match-admin-tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr) auto;gap:9px;align-items:center;margin-top:14px;padding:12px;border:1px solid #e5eaf1;border-radius:12px;background:#f8fafd}.match-admin-tools input,.match-admin-tools select{min-width:0;padding:10px;font-size:13px}.match-admin-tools .muted{white-space:nowrap}@media(max-width:600px){.match-admin-tools{grid-template-columns:1fr 1fr}.match-admin-tools input{grid-column:1/-1}.match-admin-tools .muted{grid-column:1/-1}}
 .assignment-groups-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.assignment-group-summary{padding:12px;border:1px solid #e5eaf1;border-radius:10px;background:#f8fafd}.assignment-group-summary>strong{display:block}.assignment-group-summary>span{display:block;margin-top:5px;color:#8b6b2d;font-size:12px;font-weight:700}.assignment-capacity{height:6px;margin-top:8px;background:#e8edf3;border-radius:20px;overflow:hidden}.assignment-capacity i{display:block;height:100%;background:var(--gold);border-radius:20px}.assignment-team-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.assignment-team-row small{display:block;margin-top:4px}.assignment-move{display:flex;align-items:center;gap:7px}.assignment-move select{max-width:150px;min-width:110px;padding:8px}.assignment-move .btn{margin:0;white-space:nowrap}@media(max-width:520px){.assignment-groups-summary{grid-template-columns:1fr}.assignment-team-row{align-items:flex-start;flex-direction:column}.assignment-move{width:100%}.assignment-move select{flex:1;max-width:none}}
-.visitor-live-label{display:flex;align-items:center;gap:8px;color:#68758a;font-size:13px}.visitor-live-dot{width:9px;height:9px;border-radius:50%;background:#aab3c0;display:inline-block;flex:0 0 auto}.visitor-live-count{display:block;font-size:30px;color:#68758a;transition:color .2s}.visitor-live-card.is-online .visitor-live-label{color:#168344;font-weight:700}.visitor-live-card.is-online .visitor-live-dot{background:#20b45a;box-shadow:0 0 0 4px #20b45a20}.visitor-live-card.is-online .visitor-live-count{color:#168344}
 /* ANCHOR OFFSET: keep section headings visible below the sticky admin navigation */
 #dashboard [id$="-panel"],#dashboard #admin-overview{scroll-margin-top:92px}</style></head>
 <body>
@@ -60,8 +59,8 @@ textarea{min-height:100px;resize:vertical}.btn{display:inline-flex;align-items:c
 <a href="#admin-overview">الرئيسية</a><a href="#teams-panel">الفرق واللاعبون</a><a href="#competitions-panel">البطولات</a><a href="#matches-panel">المباريات</a><a href="#news-panel">الأخبار والقرارات</a>
 </nav>
 <div class="panel admin-overview" id="admin-overview"><div class="row" style="align-items:center"><div><h2>مرحباً بك في لوحة الإدارة</h2><div class="muted" id="adminEmail"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn light" id="refreshDashboard" type="button">تحديث البيانات</button><button class="btn light" id="logout" type="button">تسجيل الخروج</button></div></div><div id="adminMsg" class="msg ok">تم التحقق من صلاحية مسؤول اللجنة.</div>
-<div class="muted" id="dashboardLastUpdated" style="margin-top:8px;font-size:12px">آخر تحديث: بانتظار تحميل البيانات</div><div class="row" style="gap:12px;margin-top:16px"><div class="panel" style="flex:1;margin:0"><div class="muted">إجمالي الزيارات</div><strong id="visitorTotal" style="font-size:30px">—</strong></div><div class="panel visitor-live-card" style="flex:1;margin:0"><div class="visitor-live-label"><span id="visitorLiveDot" class="visitor-live-dot"></span><span>الموجودون الآن</span></div><strong id="visitorOnline" class="visitor-live-count">—</strong></div></div><div class="muted" id="visitorCounterStatus">عداد الزوار</div>
-<section class="visitor-recent" style="margin-top:14px"><h3>الزوار الموجودون الآن</h3><div id="visitorOnlineDetails" class="visitor-breakdown"><div class="visitor-empty">جارٍ تحميل بيانات الزوار...</div></div><p class="visitor-privacy-note">تظهر معلومات تقنية تقريبية فقط، ولا تعرض أسماء أو أرقام هواتف أو عناوين IP.</p></section>
+
+
 </div>
 <div class="panel" id="teams-panel"><h2>إدارة الفرق واللاعبين</h2><form id="teamForm"><label>اسم الفريق</label><input id="teamName" required maxlength="120"><label>الاسم المختصر (اختياري)</label><input id="teamShort" maxlength="30"><button class="btn gold" type="submit">حفظ الفريق</button></form><label for="teamSearch">بحث عن فريق أو لاعب</label><input id="teamSearch" type="search" placeholder="اكتب اسم الفريق أو اللاعب..."><div id="teamsList"></div></div>
 <div class="panel" id="players-panel"><h2>إضافة لاعب</h2>
@@ -117,8 +116,6 @@ async function enter(user){
  const {data,error}=await db.from('committee_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!data){await db.auth.signOut();$('login').classList.remove('hidden');msg('loginMsg','هذا الحساب غير مضاف إلى مسؤولي اللجنة. راجع مسؤول قاعدة البيانات.','bad');return}
  $('dashboard').classList.remove('hidden');$('adminEmail').textContent=user.email||'';
- await loadVisitorCounters();
- setInterval(loadVisitorCounters,30000);
  await loadTeams();
  await loadAdminNews();
  await loadAdminDecisions();
