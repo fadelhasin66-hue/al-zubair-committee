@@ -878,7 +878,8 @@ window.__committeeSdkWatchdog=setTimeout(function(){
  }
 },20000);
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="clearTimeout(window.__committeeSdkWatchdog);var l=document.getElementById('committee-loader');var s=document.getElementById('connection');if(l)l.classList.add('is-hidden');if(s){s.className='status bad';s.textContent='تعذر تحميل مكتبة الاتصال بقاعدة البيانات. افحص الشبكة أو مانع المحتوى.';}"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script>if(!window.supabase){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\\/script>');}</script>
 <script>
 if(!window.supabase){
  clearTimeout(window.__committeeSdkWatchdog);
