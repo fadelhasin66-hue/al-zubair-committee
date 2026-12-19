@@ -90,7 +90,7 @@ textarea{min-height:100px;resize:vertical}.btn{display:inline-flex;align-items:c
 <form id="matchForm"><label>البطولة</label><select id="matchCompetition" required><option value="">اختر البطولة</option></select>
 <label>المجموعة</label><select id="matchGroup"><option value="">بدون مجموعة</option></select>
 <div class="row"><div><label>الفريق الأول (المضيف)</label><select id="homeTeam" required><option value="">اختر الفريق</option></select></div><div><label>الفريق الثاني (الضيف)</label><select id="awayTeam" required><option value="">اختر الفريق</option></select></div></div>
-<div class="row"><div><label>تاريخ ووقت المباراة</label><input id="kickoff" type="datetime-local"></div><div><label>الملعب</label><input id="venue" placeholder="اسم الملعب"></div></div>
+<div class="row"><div><label>تاريخ ووقت المباراة</label><input id="kickoff" type="datetime-local"></div><div><label>الملعب</label><input id="venue" placeholder="اسم الملعب"></div></div><div class="row"><div><label>رقم الدور (لبطولة خروج المغلوب)</label><input id="roundNumber" type="number" min="1" step="1" placeholder="مثال: 1 للدور الأول"></div></div>
 <div class="row"><div><label>نتيجة الفريق الأول</label><input id="homeScore" type="number" min="0" placeholder="تُترك فارغة قبل المباراة"></div><div><label>نتيجة الفريق الثاني</label><input id="awayScore" type="number" min="0" placeholder="تُترك فارغة قبل المباراة"></div></div>
 <label>حالة المباراة</label><select id="matchStatus"><option value="scheduled">مجدولة</option><option value="live">مباشرة</option><option value="completed">انتهت</option><option value="postponed">مؤجلة</option><option value="cancelled">ملغاة</option></select>
 <button class="btn gold" type="submit">حفظ المباراة</button></form><div id="matchesList"></div></div>
@@ -576,13 +576,30 @@ $('competitionForm').addEventListener('submit',async e=>{
  }
  $('competitionForm').reset();msg('adminMsg',format==='knockout'?'تم إنشاء بطولة خروج المغلوب. أضف الفرق من قسم توزيع الفرق.':'تم إنشاء الدوري والمجموعتين.','ok');await loadCompetitionOptions();
 });
-$('matchCompetition').addEventListener('change',()=>updateGroupOptions(competitionsCache));
+async function updateManualMatchTeams(){
+ const competitionId=$('matchCompetition').value,competition=competitionsCache.find(c=>c.id===competitionId),isKnockout=competition?.format==='knockout';
+ updateGroupOptions(competitionsCache);
+ $('matchGroup').disabled=isKnockout;
+ $('matchGroup').innerHTML=isKnockout?'<option value="">بدون مجموعة — خروج المغلوب</option>':'<option value="">بدون مجموعة</option>'+(competition?.competition_groups||[]).map(g=>'<option value="'+g.id+'">'+safe(g.name)+'</option>').join('');
+ $('roundNumber').required=isKnockout;
+ $('roundNumber').disabled=!isKnockout;
+ $('roundNumber').placeholder=isKnockout?'مثال: 1 للدور الأول':'خاص ببطولات خروج المغلوب';
+ if(!isKnockout){await loadMatchTeams();return}
+ const {data,error}=await db.from('competition_teams').select('team_id,team:teams(id,name)').eq('competition_id',competitionId);
+ if(error){msg('adminMsg','تعذر تحميل الفرق المشاركة: '+error.message,'bad');return}
+ const opts='<option value="">اختر الفريق المشارك</option>'+(data||[]).filter(x=>x.team).map(x=>'<option value="'+x.team.id+'">'+safe(x.team.name)+'</option>').join('');
+ $('homeTeam').innerHTML=opts;$('awayTeam').innerHTML=opts;
+}
+$('matchCompetition').addEventListener('change',updateManualMatchTeams);
 $('matchForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const hs=$('homeScore').value,as=$('awayScore').value;
  if((hs==='')!==(as==='')){msg('adminMsg','أدخل نتيجتي الفريقين معاً أو اتركهما فارغتين.','bad');return}
  if($('homeTeam').value===$('awayTeam').value){msg('adminMsg','اختر فريقين مختلفين.','bad');return}
- const payload={competition_id:$('matchCompetition').value,group_id:$('matchGroup').value||null,home_team_id:$('homeTeam').value,away_team_id:$('awayTeam').value,kickoff_at:$('kickoff').value?new Date($('kickoff').value).toISOString():null,venue:$('venue').value.trim()||null,home_score:hs===''?null:Number(hs),away_score:as===''?null:Number(as),status:$('matchStatus').value};
+ const selectedCompetition=competitionsCache.find(c=>c.id===$('matchCompetition').value),isKnockout=selectedCompetition?.format==='knockout';
+ if(isKnockout&&!$('roundNumber').value){msg('adminMsg','حدد رقم الدور لهذه المواجهة.','bad');return}
+ if(isKnockout){const {data:registered,error:registeredError}=await db.from('competition_teams').select('team_id').eq('competition_id',selectedCompetition.id).in('team_id',[$('homeTeam').value,$('awayTeam').value]);if(registeredError||new Set((registered||[]).map(x=>x.team_id)).size!==2){msg('adminMsg','الفريقان يجب أن يكونا مسجلين في بطولة قادة النصر.','bad');return}}
+ const payload={competition_id:$('matchCompetition').value,group_id:isKnockout?null:($('matchGroup').value||null),home_team_id:$('homeTeam').value,away_team_id:$('awayTeam').value,round_number:$('roundNumber').value?Number($('roundNumber').value):null,kickoff_at:$('kickoff').value?new Date($('kickoff').value).toISOString():null,venue:$('venue').value.trim()||null,home_score:hs===''?null:Number(hs),away_score:as===''?null:Number(as),status:$('matchStatus').value};
  const {error}=await db.from('matches').insert(payload);
  if(error){msg('adminMsg','تعذر حفظ المباراة: '+error.message,'bad');return}
  $('matchForm').reset();msg('adminMsg','تم حفظ المباراة بنجاح.','ok');await loadAdminMatches();
