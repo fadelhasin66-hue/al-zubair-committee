@@ -830,8 +830,9 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5wFDREeN9Kzd4Y1-gyK2zw_0qZD6Tlm';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 function startVisitorPresence(){
  try{
-  let visitorId=sessionStorage.getItem('committeeVisitorSession');
-  if(!visitorId){visitorId=crypto.randomUUID();sessionStorage.setItem('committeeVisitorSession',visitorId)}
+  let visitorId=localStorage.getItem('committeeVisitorSession')||sessionStorage.getItem('committeeVisitorSession');
+  if(!visitorId)visitorId=crypto.randomUUID();
+  localStorage.setItem('committeeVisitorSession',visitorId);
   const heartbeat=async()=>{
    try{
     const response=await fetch(SUPABASE_URL+'/functions/v1/visitor-presence',{
