@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'al-zubair-committee-';
 const CACHE_NAME = CACHE_PREFIX + 'v1';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/app-icon.svg'];
+const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/app-icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/assets/qrcode.mjs'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
