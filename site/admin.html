@@ -318,8 +318,21 @@ async function loadCompetitionOptions(){
  $('competitionsList').innerHTML=competitionsCache.length?'<div class="competition-admin-grid">'+competitionsCache.map(c=>{
   const teams=teamCounts.get(c.id)||0,matches=matchCounts.get(c.id)||0,played=playedCounts.get(c.id)||0;
   const groups=(c.competition_groups||[]).sort((a,b)=>a.group_order-b.group_order);
-  return '<article class="competition-admin-card" data-comp-card="'+c.id+'"><div class="competition-admin-top"><div><strong>'+safe(c.name)+'</strong><small>'+safe(c.season?.name||'موسم غير محدد')+'</small></div><span class="competition-admin-type">'+safe(typeLabel[c.competition_type]||'بطولة')+'</span></div><div class="competition-admin-metrics"><div><b>'+teams+'</b><small>فريق مشارك</small></div><div><b>'+matches+'</b><small>مباراة</small></div><div><b>'+played+'</b><small>مكتملة</small></div></div><div class="competition-admin-groups">'+(groups.length?groups.map(g=>'<span>'+safe(g.name)+'</span>').join(''):'<span>لا توجد مجموعات</span>')+'</div><div class="competition-admin-control"><label>حالة البطولة</label><select data-comp-status><option value="draft" '+(c.status==='draft'?'selected':'')+'>مسودة</option><option value="active" '+(c.status==='active'?'selected':'')+'>نشطة</option><option value="completed" '+(c.status==='completed'?'selected':'')+'>مكتملة</option><option value="archived" '+(c.status==='archived'?'selected':'')+'>مؤرشفة</option></select><button class="btn gold" type="button" data-save-comp-status="'+c.id+'">حفظ حالة البطولة</button></div><div class="competition-admin-foot">حالة البطولة الحالية: <b>'+safe(statusLabel[c.status]||c.status)+'</b></div></article>';
+  return '<article class="competition-admin-card" data-comp-card="'+c.id+'"><div class="competition-admin-top"><div><strong>'+safe(c.name)+'</strong><small>'+safe(c.season?.name||'موسم غير محدد')+'</small></div><span class="competition-admin-type">'+safe(typeLabel[c.competition_type]||'بطولة')+'</span></div><div class="competition-admin-metrics"><div><b>'+teams+'</b><small>فريق مشارك</small></div><div><b>'+matches+'</b><small>مباراة</small></div><div><b>'+played+'</b><small>مكتملة</small></div></div><div class="competition-admin-groups">'+(groups.length?groups.map(g=>'<span>'+safe(g.name)+'</span>').join(''):'<span>لا توجد مجموعات</span>')+'</div><div class="competition-admin-control"><label>حالة البطولة</label><select data-comp-status><option value="draft" '+(c.status==='draft'?'selected':'')+'>مسودة</option><option value="active" '+(c.status==='active'?'selected':'')+'>نشطة</option><option value="completed" '+(c.status==='completed'?'selected':'')+'>مكتملة</option><option value="archived" '+(c.status==='archived'?'selected':'')+'>مؤرشفة</option></select><button class="btn gold" type="button" data-save-comp-status="'+c.id+'">حفظ حالة البطولة</button></div><div class="competition-admin-foot">حالة البطولة الحالية: <b>'+safe(statusLabel[c.status]||c.status)+'</b></div><button class="btn danger" type="button" data-delete-competition="'+c.id+'">حذف البطولة</button></article>';
  }).join('')+'</div>':'<p class="muted">لا توجد بطولات بعد. أنشئ أول بطولة من النموذج أعلاه.</p>';
+ $('competitionsList').querySelectorAll('[data-delete-competition]').forEach(button=>button.addEventListener('click',async()=>{
+  const competition=competitionsCache.find(c=>c.id===button.dataset.deleteCompetition);
+  if(!competition)return;
+  const confirmed=confirm('تحذير: حذف البطولة "'+competition.name+'" نهائي. سيتم حذف مجموعاتها والفرق المسجلة فيها وجميع مبارياتها ونتائجها المرتبطة. هل أنت متأكد؟');
+  if(!confirmed)return;
+  button.disabled=true;button.textContent='جارٍ الحذف...';
+  const {error:deleteError}=await db.from('competitions').delete().eq('id',competition.id);
+  if(deleteError){msg('adminMsg','تعذر حذف البطولة: '+deleteError.message,'bad');button.disabled=false;button.textContent='حذف البطولة';return}
+  msg('adminMsg','تم حذف البطولة وسجلاتها المرتبطة بنجاح.','ok');
+  await loadCompetitionOptions();await loadArchiveOptions();
+  $('assignCompetition').innerHTML='<option value="">اختر البطولة</option>'+competitionsCache.map(c=>'<option value="'+c.id+'">'+safe(c.name)+'</option>').join('');
+  $('assignmentList').textContent='اختر البطولة لعرض توزيع الفرق.';
+ }));
  $('competitionsList').querySelectorAll('[data-save-comp-status]').forEach(button=>button.addEventListener('click',async()=>{
   const card=button.closest('[data-comp-card]'),status=card.querySelector('[data-comp-status]').value;
   button.disabled=true;button.textContent='جارٍ الحفظ...';
