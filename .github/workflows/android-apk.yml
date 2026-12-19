@@ -12,7 +12,7 @@ on:
       - ".github/workflows/android-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -52,11 +52,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
 
-      - name: Generate launcher icons from committee logo
+      - name: Generate PWA and launcher icons from official committee logo
         run: |
-          mkdir -p assets
+          mkdir -p assets site/icons
           convert -size 1024x1024 xc:"#101d35" site/assets/committee-logo.jpg -resize 850x850 -gravity center -composite assets/icon.png
+          for size in 180 192 512; do
+            scaled=$((size * 78 / 100))
+            convert -size ${size}x${size} xc:"#101d35" site/assets/committee-logo.jpg -resize ${scaled}x${scaled} -gravity center -composite /tmp/icon-${size}.png
+            if [ "$size" = "180" ]; then cp /tmp/icon-${size}.png site/icons/apple-touch-icon.png; fi
+            if [ "$size" = "192" ] || [ "$size" = "512" ]; then cp /tmp/icon-${size}.png site/icons/icon-${size}.png; fi
+          done
           npx capacitor-assets generate --android
+
+      - name: Commit generated web icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/icons/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: generate PWA PNG icons [skip ci]"
+            git push
+          fi
 
       - name: Copy app assets
         run: npx cap sync android
