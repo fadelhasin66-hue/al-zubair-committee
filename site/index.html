@@ -869,6 +869,26 @@ body{background:radial-gradient(ellipse at 50% -12%,#e6edf6 0,transparent 44%),#
 <section class="home-news-panel"><div class="home-news-heading"><div><span>من اللجنة إليكم</span><h2>آخر الأخبار والتحديثات</h2></div><div class="news-live"><i></i> تحديثات رسمية</div></div><div id="home-news" class="empty">جارٍ تحميل الأخبار المنشورة...</div></section>
 </main><footer>لجنة شباب الزبير الأولى © <span id="year"></span> — الرياضة حب، طاعة، احترام</footer>
 <script>
+(function(){
+ function showRuntimeError(message,source,line){
+  const loader=document.getElementById('committee-loader');
+  const status=document.getElementById('connection');
+  if(loader)loader.classList.add('is-hidden');
+  if(status){
+   status.className='status bad';
+   status.textContent='خطأ تشغيل الموقع: '+String(message||'غير معروف').slice(0,180)+(source?' — '+String(source).split('/').pop():'')+(line?' — سطر '+line:'');
+  }
+ }
+ window.addEventListener('error',function(event){
+  if(event.error)showRuntimeError(event.message,event.filename,event.lineno);
+ });
+ window.addEventListener('unhandledrejection',function(event){
+  const reason=event.reason;
+  showRuntimeError(reason&&reason.message?reason.message:reason);
+ });
+})();
+</script>
+<script>
 window.__committeeSdkWatchdog=setTimeout(function(){
  const loader=document.getElementById('committee-loader');
  const status=document.getElementById('connection');
