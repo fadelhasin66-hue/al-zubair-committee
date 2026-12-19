@@ -868,9 +868,27 @@ body{background:radial-gradient(ellipse at 50% -12%,#e6edf6 0,transparent 44%),#
 </div>
 <section class="home-news-panel"><div class="home-news-heading"><div><span>من اللجنة إليكم</span><h2>آخر الأخبار والتحديثات</h2></div><div class="news-live"><i></i> تحديثات رسمية</div></div><div id="home-news" class="empty">جارٍ تحميل الأخبار المنشورة...</div></section>
 </main><footer>لجنة شباب الزبير الأولى © <span id="year"></span> — الرياضة حب، طاعة، احترام</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
+window.__committeeSdkWatchdog=setTimeout(function(){
+ const loader=document.getElementById('committee-loader');
+ const status=document.getElementById('connection');
+ if(loader&&!loader.classList.contains('is-hidden')){
+  loader.classList.add('is-hidden');
+  if(status){status.className='status bad';status.textContent='تأخر تحميل مكتبة الاتصال. حدّث الصفحة أو جرّب شبكة أخرى.';}
+ }
+},20000);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="clearTimeout(window.__committeeSdkWatchdog);var l=document.getElementById('committee-loader');var s=document.getElementById('connection');if(l)l.classList.add('is-hidden');if(s){s.className='status bad';s.textContent='تعذر تحميل مكتبة الاتصال بقاعدة البيانات. افحص الشبكة أو مانع المحتوى.';}"></script>
+<script>
+if(!window.supabase){
+ clearTimeout(window.__committeeSdkWatchdog);
+ const loader=document.getElementById('committee-loader');
+ const status=document.getElementById('connection');
+ if(loader)loader.classList.add('is-hidden');
+ if(status){status.className='status bad';status.textContent='مكتبة الاتصال غير متاحة. حدّث الصفحة أو جرّب شبكة أخرى.';}
+ throw new Error('Supabase client library failed to load');
+}
+clearTimeout(window.__committeeSdkWatchdog);
 const SUPABASE_URL='https://nrlsdmvandxszmtyhkgb.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5wFDREeN9Kzd4Y1-gyK2zw_0qZD6Tlm';
 
