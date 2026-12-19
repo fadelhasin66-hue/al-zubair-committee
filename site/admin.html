@@ -112,41 +112,6 @@ document.querySelectorAll('.admin-nav a').forEach(link=>link.addEventListener('c
 }));
 document.querySelectorAll('#dashboard>.panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!=='admin-overview'));
 document.querySelector('.admin-nav a[href="#admin-overview"]')?.classList.add('active');
-function setDashboardLastUpdated(){const el=$('dashboardLastUpdated');if(el)el.textContent='آخر تحديث: '+new Date().toLocaleString('ar-IQ',{dateStyle:'medium',timeStyle:'short'});}
-async function loadVisitorCounters(){
- const status=$('visitorCounterStatus');status.textContent='جارٍ تحديث العدادات...';
- const [total,online]=await Promise.all([
-  db.from('site_visitors').select('visitor_id',{count:'exact',head:true}),
-  db.from('site_visitors').select('visitor_id',{count:'exact',head:true}).gte('last_seen_at',new Date(Date.now()-120000).toISOString())
- ]);
- if(total.error||online.error){status.textContent='شغّل إعداد عداد الزوار في Supabase أولاً.';return}
- $('visitorTotal').textContent=Number(total.count||0).toLocaleString('ar-IQ');
- const onlineCount=Number(online.count||0);$('visitorOnline').textContent=onlineCount.toLocaleString('ar-IQ');$('visitorOnline').closest('.visitor-live-card').classList.toggle('is-online',onlineCount>0);
- status.textContent='يتم تحديث العدد تلقائياً كل 30 ثانية';
- await loadOnlineVisitorDetails();
-}
-async function loadOnlineVisitorDetails(){
- const box=$('visitorOnlineDetails');
- const cutoff=new Date(Date.now()-120000).toISOString();
- const {data:visitors,error}=await db.from('site_visitors').select('visitor_id,last_seen_at').gte('last_seen_at',cutoff).order('last_seen_at',{ascending:false});
- if(error){box.innerHTML='<div class="visitor-empty">تعذر تحميل تفاصيل الموجودين الآن.</div>';return}
- if(!visitors?.length){box.innerHTML='<div class="visitor-empty">لا يوجد زوار متصلون حالياً.</div>';return}
- const ids=visitors.map(v=>v.visitor_id);
- const {data:events,error:eventError}=await db.from('visitor_events').select('visitor_id,visited_at,page_path,device_type,browser_name,country_code,city_name,traffic_source').in('visitor_id',ids).order('visited_at',{ascending:false}).limit(200);
- if(eventError){box.innerHTML='<div class="visitor-empty">العدد متاح، لكن تعذر تحميل تفاصيل الأجهزة والصفحات.</div>';return}
- const latest=new Map();
- (events||[]).forEach(event=>{if(!latest.has(event.visitor_id))latest.set(event.visitor_id,event)});
- const labels={mobile:'هاتف',tablet:'جهاز لوحي',desktop:'كمبيوتر',unknown:'غير معروف'};
- box.innerHTML=visitors.map((visitor,index)=>{
-  const event=latest.get(visitor.visitor_id)||{};
-  const device=labels[event.device_type]||event.device_type||'غير معروف';
-  const browser=event.browser_name||'غير معروف';
-  const place=event.city_name||event.country_code||'الموقع غير متاح';
-  const page=event.page_path||'لم تسجل الصفحة بعد';
-  const seen=new Date(visitor.last_seen_at).toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  return '<div class="visitor-breakdown-row" style="align-items:flex-start;gap:12px"><span><b>زائر '+(index+1)+'</b><br><small>'+safe(device)+' · '+safe(browser)+'<br>'+safe(place)+'<br>الصفحة: '+safe(page)+'</small></span><small>آخر نشاط: '+safe(seen)+'</small></div>';
- }).join('');
-}
 async function enter(user){
  $('login').classList.add('hidden');
  const {data,error}=await db.from('committee_admins').select('user_id').eq('user_id',user.id).maybeSingle();
@@ -592,7 +557,6 @@ $('refreshDashboard').addEventListener('click',async()=>{
  if(button.disabled)return;
  button.disabled=true;button.textContent='جارٍ التحديث...';
  try{
-  await loadVisitorCounters();
   await loadTeams();
   await loadAdminNews();
   await loadAdminDecisions();
