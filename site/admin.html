@@ -60,6 +60,10 @@ textarea{min-height:100px;resize:vertical}.btn{display:inline-flex;align-items:c
 </nav>
 <div class="panel admin-overview" id="admin-overview"><div class="row" style="align-items:center"><div><h2>مرحباً بك في لوحة الإدارة</h2><div class="muted" id="adminEmail"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn light" id="refreshDashboard" type="button">تحديث البيانات</button><button class="btn light" id="logout" type="button">تسجيل الخروج</button></div></div><div id="adminMsg" class="msg ok">تم التحقق من صلاحية مسؤول اللجنة.</div>
 <div class="panel visitor-live-card" style="margin:14px 0 0;padding:14px;background:#f8fafc;border:1px solid #e5eaf1">
+ <div style="display:flex;align-items:center;gap:8px;color:#18304f;font-weight:700">إجمالي الزوار الذين زاروا الموقع</div>
+ <strong id="visitorTotal" style="display:block;font-size:30px;color:#18304f">—</strong>
+ <div id="visitorTotalStatus" class="muted" style="margin-bottom:14px">يشمل الزوار الفريدين المسجلين منذ بدء نظام العدّ</div>
+ <div style="height:1px;background:#e5eaf1;margin:10px 0 14px"></div>
  <div style="display:flex;align-items:center;gap:8px;color:#168344;font-weight:700"><span style="width:9px;height:9px;border-radius:50%;background:#20b45a;display:inline-block"></span> الموجودون حالياً بالموقع</div>
  <strong id="visitorOnline" style="display:block;font-size:30px;color:#168344">—</strong>
  <div id="visitorOnlineDetails" style="display:grid;gap:8px;margin-top:10px"><div class="muted">جارٍ تحميل الزوار الموجودين حالياً...</div></div>
@@ -118,6 +122,14 @@ document.querySelectorAll('.admin-nav a').forEach(link=>link.addEventListener('c
 }));
 document.querySelectorAll('#dashboard>.panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!=='admin-overview'));
 document.querySelector('.admin-nav a[href="#admin-overview"]')?.classList.add('active');
+async function loadTotalVisitorCount(){
+ const count=$('visitorTotal'),status=$('visitorTotalStatus');
+ if(!count)return;
+ const {count:total,error}=await db.from('site_visitors').select('*',{count:'exact',head:true});
+ if(error){count.textContent='—';if(status)status.textContent='تعذر تحميل إجمالي الزوار. تحقق من صلاحيات قراءة البيانات.';return}
+ count.textContent=Number(total||0).toLocaleString('ar-IQ');
+ if(status)status.textContent='عدد الزوار الفريدين المسجلين منذ بدء نظام العدّ.';
+}
 async function loadOnlineVisitorDetails(){
  const count=$('visitorOnline'),box=$('visitorOnlineDetails'),status=$('visitorOnlineStatus');
  if(!count||!box)return;
@@ -148,8 +160,8 @@ async function enter(user){
  const {data,error}=await db.from('committee_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!data){await db.auth.signOut();$('login').classList.remove('hidden');msg('loginMsg','هذا الحساب غير مضاف إلى مسؤولي اللجنة. راجع مسؤول قاعدة البيانات.','bad');return}
  $('dashboard').classList.remove('hidden');$('adminEmail').textContent=user.email||'';
- await loadOnlineVisitorDetails();
- if(!window.visitorOnlineRefresh)window.visitorOnlineRefresh=setInterval(loadOnlineVisitorDetails,30000);
+ await Promise.all([loadOnlineVisitorDetails(),loadTotalVisitorCount()]);
+ if(!window.visitorOnlineRefresh)window.visitorOnlineRefresh=setInterval(()=>{loadOnlineVisitorDetails();loadTotalVisitorCount()},30000);
  await loadTeams();
  await loadAdminNews();
  await loadAdminDecisions();
@@ -588,7 +600,7 @@ $('refreshDashboard').addEventListener('click',async()=>{
  if(button.disabled)return;
  button.disabled=true;button.textContent='جارٍ التحديث...';
  try{
-  await loadOnlineVisitorDetails();
+  await Promise.all([loadOnlineVisitorDetails(),loadTotalVisitorCount()]);
   await loadTeams();
   await loadAdminNews();
   await loadAdminDecisions();
