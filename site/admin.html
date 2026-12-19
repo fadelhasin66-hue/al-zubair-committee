@@ -80,7 +80,7 @@ textarea{min-height:100px;resize:vertical}.btn{display:inline-flex;align-items:c
 <label>رقم القميص (اختياري)</label><input id="playerNumber" type="number" min="1" max="99">
 <button class="btn gold" type="submit">حفظ اللاعب</button></form><div id="playersList"></div></div>
 <div class="panel admin-wide" id="competitions-panel"><h2>إنشاء بطولة / موسم</h2>
-<form id="competitionForm"><label>اسم الموسم</label><input id="seasonName" required placeholder="مثال: موسم 2026"><label>اسم البطولة</label><input id="competitionName" required placeholder="مثال: دوري لجنة شباب الزبير الأولى"><button class="btn gold" type="submit">إنشاء البطولة والمجموعتين</button></form><div id="competitionsList"></div></div>
+<form id="competitionForm"><label>اسم الموسم</label><input id="seasonName" required placeholder="مثال: موسم 2026"><label>اسم البطولة</label><input id="competitionName" required placeholder="مثال: بطولة لجنة شباب الزبير الأولى"><label>نظام البطولة</label><select id="competitionFormat"><option value="groups_final">دوري — مجموعتان ونهائي</option><option value="knockout">خروج المغلوب — الخاسر يخرج</option></select><button class="btn gold" type="submit">إنشاء البطولة</button></form><div id="competitionsList"></div></div>
 <div class="panel" id="archive-panel"><h2>أرشفة موسم مكتمل</h2><label>اختر الموسم</label><select id="archiveSeasonSelect"><option value="">اختر الموسم</option></select><p class="muted">سيتم اعتماد الموسم والبطولات المرتبطة به كمنتهية، مع الاحتفاظ بجميع النتائج والسجلات.</p><button class="btn gold" id="archiveSeasonBtn" type="button">اعتماد الموسم ونقله للأرشيف</button><div id="archiveAdminMsg" class="muted"></div></div>
 <div class="panel" id="assignment-panel"><h2>توزيع الفرق على المجموعتين</h2>
 <label>البطولة</label><select id="assignCompetition"><option value="">اختر البطولة</option></select>
@@ -338,7 +338,10 @@ function updateGroupOptions(data){
 async function loadAssignments(){
  const compId=$('assignCompetition').value;
  const comp=competitionsCache.find(c=>c.id===compId);
- $('assignGroup').innerHTML='<option value="">اختر المجموعة</option>'+(comp?.competition_groups||[]).sort((a,b)=>a.group_order-b.group_order).map(g=>'<option value="'+g.id+'">'+safe(g.name)+'</option>').join('');
+ const isKnockout=comp?.format==='knockout';
+ $('assignGroup').disabled=isKnockout;
+ $('assignGroup').innerHTML=isKnockout?'<option value="">لا توجد مجموعات — خروج المغلوب</option>':'<option value="">اختر المجموعة</option>'+(comp?.competition_groups||[]).sort((a,b)=>a.group_order-b.group_order).map(g=>'<option value="'+g.id+'">'+safe(g.name)+'</option>').join('');
+ $('assignTeamBtn').textContent=isKnockout?'إضافة الفريق للبطولة':'إضافة الفريق للمجموعة';
  const {data:teams,error:teamsError}=await db.from('teams').select('id,name').eq('is_active',true).order('name');
  if(teamsError){$('assignmentList').textContent='تعذر تحميل الفرق: '+teamsError.message;return}
  $('assignTeam').innerHTML='<option value="">اختر الفريق</option>'+(teams||[]).map(t=>'<option value="'+t.id+'">'+safe(t.name)+'</option>').join('');
@@ -352,9 +355,10 @@ async function renderAssignments(){
  if(error){box.textContent='تعذر تحميل التوزيع: '+error.message;return}
  const rows=data||[],counts=new Map();
  rows.forEach(x=>counts.set(x.group_id,(counts.get(x.group_id)||0)+1));
- const summary=groups.map(g=>'<div class="assignment-group-summary"><strong>'+safe(g.name)+'</strong><span>'+(counts.get(g.id)||0)+' / 8 فرق</span><div class="assignment-capacity"><i style="width:'+Math.min(100,((counts.get(g.id)||0)/8)*100)+'%"></i></div></div>').join('');
- const items=rows.map(x=>'<div class="item assignment-team-row"><div><strong>'+safe(x.team?.name||'فريق')+'</strong><small class="muted">المجموعة الحالية: '+safe(x.group?.name||'غير محددة')+'</small></div><div class="assignment-move"><select data-move-group="'+x.team_id+'" aria-label="المجموعة الجديدة">'+groups.map(g=>'<option value="'+g.id+'" '+(g.id===x.group_id?'selected':'')+'>'+safe(g.name)+'</option>').join('')+'</select><button class="btn light" type="button" data-save-team-group="'+x.team_id+'">نقل</button></div></div>').join('');
- box.innerHTML='<div class="assignment-groups-summary">'+(summary||'<span class="muted">لا توجد مجموعات لهذه البطولة.</span>')+'</div><div class="assignment-team-list">'+(items||'<p class="muted">لم يتم توزيع أي فريق على هذه البطولة بعد.</p>')+'</div>';
+ const isKnockout=comp?.format==='knockout';
+ const summary=isKnockout?'<strong>فرق بطولة خروج المغلوب: '+rows.length+'</strong>':groups.map(g=>'<div class="assignment-group-summary"><strong>'+safe(g.name)+'</strong><span>'+(counts.get(g.id)||0)+' / 8 فرق</span><div class="assignment-capacity"><i style="width:'+Math.min(100,((counts.get(g.id)||0)/8)*100)+'%"></i></div></div>').join('');
+ const items=rows.map(x=>'<div class="item assignment-team-row"><div><strong>'+safe(x.team?.name||'فريق')+'</strong><small class="muted">'+(isKnockout?'مشارك في خروج المغلوب':'المجموعة الحالية: '+safe(x.group?.name||'غير محددة'))+'</small></div>'+(isKnockout?'':'<div class="assignment-move"><select data-move-group="'+x.team_id+'" aria-label="المجموعة الجديدة">'+groups.map(g=>'<option value="'+g.id+'" '+(g.id===x.group_id?'selected':'')+'>'+safe(g.name)+'</option>').join('')+'</select><button class="btn light" type="button" data-save-team-group="'+x.team_id+'">نقل</button></div>')+'</div>').join('');
+ box.innerHTML='<div class="assignment-groups-summary">'+(summary||'<span class="muted">لا توجد مجموعات لهذه البطولة.</span>')+'</div><div class="assignment-team-list">'+(items||'<p class="muted">لم يتم إضافة أي فريق لهذه البطولة بعد.</p>')+'</div>';
  box.querySelectorAll('[data-save-team-group]').forEach(button=>button.addEventListener('click',async()=>{
   const teamId=button.dataset.saveTeamGroup,select=box.querySelector('[data-move-group="'+teamId+'"]'),newGroupId=select.value,old=rows.find(x=>x.team_id===teamId);
   if(!old||newGroupId===old.group_id)return;
@@ -374,16 +378,19 @@ async function renderAssignments(){
 $('assignCompetition').addEventListener('change',loadAssignments);
 $('assignTeamBtn').addEventListener('click',async()=>{
  const competitionId=$('assignCompetition').value,groupId=$('assignGroup').value,teamId=$('assignTeam').value;
- if(!competitionId||!groupId||!teamId){msg('adminMsg','اختر البطولة والمجموعة والفريق أولاً.','bad');return}
- const {count,error:countError}=await db.from('competition_teams').select('*',{count:'exact',head:true}).eq('competition_id',competitionId).eq('group_id',groupId);
- if(countError){msg('adminMsg','تعذر التحقق من عدد الفرق: '+countError.message,'bad');return}
- if(count>=8){msg('adminMsg','هذه المجموعة اكتمل عددها: 8 فرق.','bad');return}
+ const comp=competitionsCache.find(c=>c.id===competitionId),isKnockout=comp?.format==='knockout';
+ if(!competitionId||(!isKnockout&&!groupId)||!teamId){msg('adminMsg','اختر البطولة والفريق'+(isKnockout?'':' والمجموعة')+' أولاً.','bad');return}
+ if(!isKnockout){
+  const {count,error:countError}=await db.from('competition_teams').select('*',{count:'exact',head:true}).eq('competition_id',competitionId).eq('group_id',groupId);
+  if(countError){msg('adminMsg','تعذر التحقق من عدد الفرق: '+countError.message,'bad');return}
+  if(count>=8){msg('adminMsg','هذه المجموعة اكتمل عددها: 8 فرق.','bad');return}
+ }
  const {data:existing,error:existingError}=await db.from('competition_teams').select('team_id').eq('competition_id',competitionId).eq('team_id',teamId).maybeSingle();
  if(existingError){msg('adminMsg','تعذر التحقق من الفريق: '+existingError.message,'bad');return}
  if(existing){msg('adminMsg','هذا الفريق مضاف مسبقاً إلى البطولة.','bad');return}
- const {error}=await db.from('competition_teams').insert({competition_id:competitionId,group_id:groupId,team_id:teamId});
+ const {error}=await db.from('competition_teams').insert({competition_id:competitionId,group_id:isKnockout?null:groupId,team_id:teamId});
  if(error){msg('adminMsg','تعذر إضافة الفريق: '+error.message,'bad');return}
- msg('adminMsg','تم توزيع الفريق على المجموعة بنجاح.','ok');await renderAssignments();
+ msg('adminMsg',isKnockout?'تمت إضافة الفريق إلى بطولة خروج المغلوب.':'تم توزيع الفريق على المجموعة بنجاح.','ok');await renderAssignments();
 });
 async function loadAdminMatches(){
  const box=$('matchesList');box.innerHTML='<div class="muted">جارٍ تحميل المباريات...</div>';
@@ -544,13 +551,16 @@ async function loadMatchTeams(){
 }
 $('competitionForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ const format=$('competitionFormat').value;
  const season=await db.from('seasons').insert({name:$('seasonName').value.trim(),status:'active'}).select('id').single();
  if(season.error){msg('adminMsg','تعذر إنشاء الموسم: '+season.error.message,'bad');return}
- const comp=await db.from('competitions').insert({season_id:season.data.id,name:$('competitionName').value.trim(),competition_type:'league',format:'groups_final',status:'active'}).select('id').single();
+ const comp=await db.from('competitions').insert({season_id:season.data.id,name:$('competitionName').value.trim(),competition_type:format==='knockout'?'cup':'league',format,status:'active'}).select('id').single();
  if(comp.error){msg('adminMsg','تم إنشاء الموسم لكن تعذر إنشاء البطولة: '+comp.error.message,'bad');return}
- const groups=await db.from('competition_groups').insert([{competition_id:comp.data.id,name:'المجموعة الأولى',group_order:1},{competition_id:comp.data.id,name:'المجموعة الثانية',group_order:2}]);
- if(groups.error){msg('adminMsg','تم إنشاء البطولة لكن تعذر إنشاء المجموعتين: '+groups.error.message,'bad');return}
- $('competitionForm').reset();msg('adminMsg','تم إنشاء الموسم والبطولة والمجموعتين.','ok');await loadCompetitionOptions();
+ if(format==='groups_final'){
+  const groups=await db.from('competition_groups').insert([{competition_id:comp.data.id,name:'المجموعة الأولى',group_order:1},{competition_id:comp.data.id,name:'المجموعة الثانية',group_order:2}]);
+  if(groups.error){msg('adminMsg','تم إنشاء البطولة لكن تعذر إنشاء المجموعتين: '+groups.error.message,'bad');return}
+ }
+ $('competitionForm').reset();msg('adminMsg',format==='knockout'?'تم إنشاء بطولة خروج المغلوب. أضف الفرق من قسم توزيع الفرق.':'تم إنشاء الدوري والمجموعتين.','ok');await loadCompetitionOptions();
 });
 $('matchCompetition').addEventListener('change',()=>updateGroupOptions(competitionsCache));
 $('matchForm').addEventListener('submit',async e=>{
