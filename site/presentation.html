@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<div class="topbar"><div class="mini-brand">لجنة شباب الزبير الأولى · عرض تعريفي</div><div class="top-actions"><a href="/">الموقع الرئيسي</a><button onclick="window.print()">طباعة العرض</button></div></div>
+<div class="topbar"><div class="mini-brand">لجنة شباب الزبير الأولى · عرض تعريفي</div><div class="top-actions"><a href="/">الموقع الرئيسي</a><button onclick="togglePresentationFullscreen()">ملء الشاشة ⛶</button><button onclick="window.print()">طباعة العرض</button></div></div>
 <div class="progress" id="progress"></div>
 <section class="slide" id="intro"><div class="inner hero-layout"><div><div class="eyebrow">منظومة الإدارة والمتابعة الرياضية</div><h1>لجنة شباب<br><span class="gold">الزبير الأولى</span></h1><p class="lead">منصة إلكترونية تجمع متابعة الفرق واللاعبين والمنافسات والنتائج والإحصائيات ضمن تجربة رقمية واحدة، بهوية رسمية موحدة.</p><div class="actions"><a class="btn" href="#overview">ابدأ العرض ↓</a><a class="btn secondary" href="/">استعراض الموقع</a></div></div><div class="seal"><img src="/assets/committee-logo.jpg" alt="شعار اللجنة"></div></div></section>
 <section class="slide light" id="overview"><div class="inner"><div class="eyebrow">01 · صورة عامة</div><h2>منصة واحدة… ومتابعة أوضح</h2><p style="color:#65738a;line-height:1.9;max-width:720px">تعرض المنظومة بيانات العمل الرياضي بصورة منظمة، وتربط معلومات الفرق واللاعبين والمباريات بلوحة إدارة مخصصة.</p><div class="grid"><div class="metric"><b id="teamsCount">—</b><span>فريق نشط مسجل</span></div><div class="metric"><b id="playersCount">—</b><span>لاعب نشط مسجل</span></div><div class="metric"><b id="matchesCount">—</b><span>مباراة مسجلة</span></div><div class="metric"><b id="newsCount">—</b><span>خبر منشور</span></div></div><div class="data-state" id="dataState">جارٍ جلب الأرقام من قاعدة البيانات…</div></div></section>
@@ -40,6 +40,8 @@ async function loadPresentationStats(){
 loadPresentationStats().catch(error=>{document.getElementById('dataState').textContent='تعذر تحميل الأرقام حالياً؛ يمكنك استعراض بقية العرض. ';console.warn('Presentation stats unavailable',error)});
 const progress=document.getElementById('progress');
 function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+'%'}
+async function togglePresentationFullscreen(){try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen()}else{await document.exitFullscreen()}}catch(error){alert('تعذر تفعيل ملء الشاشة. جرّب من قائمة المتصفح اختيار ملء الشاشة.')}}
+document.addEventListener('keydown',event=>{if(event.key==='f'||event.key==='F')togglePresentationFullscreen()});
 addEventListener('scroll',updateProgress,{passive:true});updateProgress();
 </script>
 </body></html>
