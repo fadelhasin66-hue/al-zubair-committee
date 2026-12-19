@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /match.html
+
+Sitemap: https://al-zubair-committee.fadelhasin66.workers.dev/sitemap.xml
