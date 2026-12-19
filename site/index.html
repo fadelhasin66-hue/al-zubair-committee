@@ -1173,6 +1173,7 @@ async function checkDatabaseConnection(attempt=1){
   const detail=/Failed to fetch|fetch failed|NetworkError/i.test(message)?'تعذر الوصول إلى خادم Supabase من هذا الاتصال. افحص الشبكة أو مانع المحتوى.':/JWT|API key|apikey|unauthorized/i.test(message)?'مفتاح API مرفوض أو غير صالح.':/permission|row-level security|42501/i.test(message)?'رفضت صلاحيات القراءة في قاعدة البيانات.':message.slice(0,180);
   connection.className='status bad';
   clearTimeout(window.__committeeLoaderWatchdog);
+  clearTimeout(window.__committeeLoaderFallback);
   document.getElementById('committee-loader')?.classList.add('is-hidden');
   connection.innerHTML='<span>تعذر الاتصال بقاعدة البيانات: '+esc(detail)+'</span> <button type="button" id="retry-database" style="margin-inline-start:8px;padding:5px 10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer">إعادة المحاولة</button>';
   document.getElementById('home-news').textContent='لا يمكن تحميل الأخبار حالياً. أعد المحاولة بعد استعادة الاتصال.';
